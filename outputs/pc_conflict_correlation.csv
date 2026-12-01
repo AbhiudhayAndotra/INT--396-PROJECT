@@ -1,0 +1,13 @@
+component,component_index,explained_variance_ratio,conflict_corr,conflict_r2,selected
+PC1,1,0.4275,-0.4023,0.1619,True
+PC2,2,0.1627,0.7254,0.5261,True
+PC3,3,0.1139,-0.1849,0.0342,True
+PC4,4,0.07,0.3229,0.1042,True
+PC5,5,0.0479,-0.0094,0.0001,False
+PC6,6,0.0266,-0.0847,0.0072,False
+PC7,7,0.0175,0.0122,0.0001,False
+PC8,8,0.016,0.0206,0.0004,False
+PC9,9,0.0136,0.0408,0.0017,False
+PC10,10,0.0128,0.0244,0.0006,False
+PC11,11,0.0111,0.0798,0.0064,False
+PC12,12,0.0096,0.0009,0.0,False

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timetable Scenario Atlas</title>
+  <meta name="description" content="PCA-based simplification of multi-disciplinary timetable constraint data for scheduling scenario clustering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ---------- Tokens: parchment & aubergine ---------- */
+    :root {
+      color-scheme: light;
+      --page: #F3ECE0;
+      --surface: #FBF8F2;
+      --surface-2: #F1E8DA;
+      --line: #E3D7C6;
+      --line-strong: #CBBFAF;
+      --ink: #2B1D2A;
+      --ink-2: #6F5E69;
+      --ink-3: #9A8A93;
+      --accent: #9A3412;
+      --accent-soft: rgba(154, 52, 18, 0.09);
+      --muted-fill: #E6D6C6;
+      --s1: #9A3412; --s2: #1F8F6E; --s3: #953A83; --s4: #C4931C; --s5: #4C51C7; --s6: #A780E6;
+      --seq-0: #F7EBDD; --seq-1: #EDB896; --seq-2: #C9653A; --seq-3: #9A3412; --seq-4: #4A1606;
+      --div-neg: #1F8F6E; --div-mid: #EEE8E1; --div-pos: #9A3412;
+      --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(196,147,28,0.18), transparent 60%),
+                   radial-gradient(900px 380px at -5% 110%, rgba(149,58,131,0.14), transparent 60%);
+      --shadow: 0 1px 0 rgba(43,29,42,0.04), 0 8px 24px -12px rgba(43,29,42,0.18);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --page: #1A1319; --surface: #241B23; --surface-2: #2E232C; --line: #3B2F39; --line-strong: #574955;
+        --ink: #F3EADF; --ink-2: #C2B1BA; --ink-3: #8F7E89;
+        --accent: #E7895B; --accent-soft: rgba(231, 137, 91, 0.12); --muted-fill: #44363F;
+        --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4;
+        --seq-0: #3A2A2C; --seq-1: #7A3B22; --seq-2: #C9653A; --seq-3: #EDA57E; --seq-4: #FBE3CF;
+        --div-neg: #49B18E; --div-mid: #3B2F39; --div-pos: #E7895B;
+        --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(208,139,29,0.16), transparent 60%),
+                     radial-gradient(900px 380px at -5% 110%, rgba(162,96,147,0.18), transparent 60%);
+        --shadow: 0 1px 0 rgba(0,0,0,0.2), 0 10px 28px -14px rgba(0,0,0,0.6);
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #1A1319; --surface: #241B23; --surface-2: #2E232C; --line: #3B2F39; --line-strong: #574955;
+      --ink: #F3EADF; --ink-2: #C2B1BA; --ink-3: #8F7E89;
+      --accent: #E7895B; --accent-soft: rgba(231, 137, 91, 0.12); --muted-fill: #44363F;
+      --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4;
+      --seq-0: #3A2A2C; --seq-1: #7A3B22; --seq-2: #C9653A; --seq-3: #EDA57E; --seq-4: #FBE3CF;
+      --div-neg: #49B18E; --div-mid: #3B2F39; --div-pos: #E7895B;
+      --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(208,139,29,0.16), transparent 60%),
+                   radial-gradient(900px 380px at -5% 110%, rgba(162,96,147,0.18), transparent 60%);
+      --shadow: 0 1px 0 rgba(0,0,0,0.2), 0 10px 28px -14px rgba(0,0,0,0.6);
+    }
+
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--page); color: var(--ink);
+      font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+    @media (max-width: 640px) { .wrap { padding: 0 16px; } }
+    .muted { color: var(--ink-2); }
+    /* Let grid/flex children shrink below their content width (prevents phone-width overflow) */
+    .hero .wrap > *, .grid-2 > *, .grid-3 > *, .explorer > *, .sec-head > *, .periods, .kpi { min-width: 0; }
+    .sec-head h2 { overflow-wrap: anywhere; }
+    @media (max-width: 640px) { .brand span { display: none; } .theme-btn span { display: none; } .tt-cell { height: 34px; } }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Top bar ---------- */
+    .topbar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--page) 88%, transparent);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+    .brand { font-family: "Fraunces", serif; font-weight: 700; font-size: 17px; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .periods { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+    .periods::-webkit-scrollbar { display: none; }
+    .periods a { text-decoration: none; color: var(--ink-2); font-size: 13px; font-weight: 500; padding: 6px 10px;
+      border-radius: 8px; white-space: nowrap; }
+    .periods a b { color: var(--ink-3); font-weight: 600; margin-right: 4px; font-size: 11px; }
+    .periods a:hover { background: var(--surface-2); color: var(--ink); }
+    .theme-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px;
+      height: 34px; padding: 0 12px; cursor: pointer; font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* ---------- Hero ---------- */
+    .hero { background: var(--hero-grad); border-bottom: 1px solid var(--line); }
+    .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; padding-top: 56px; padding-bottom: 48px; align-items: center; }
+    @media (max-width: 920px) { .hero .wrap { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; } }
+    .eyebrow { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    .hero h1 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.06; margin: 12px 0 16px; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero p.lede { font-size: 17px; color: var(--ink-2); max-width: 56ch; margin: 0 0 24px; }
+    .objectives { display: grid; gap: 10px; }
+    .obj { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .obj .tag { font-family: "Fraunces", serif; font-weight: 700; font-size: 13px; color: var(--surface); background: var(--ink);
+      border-radius: 8px; height: 32px; display: grid; place-items: center; }
+    .obj b { display: block; font-size: 14px; }
+    .obj span { font-size: 13px; color: var(--ink-2); }
+
+    /* Timetable motif built from real scenarios */
+    .tt { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    .tt-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; gap: 12px; }
+    .tt-head h3 { font-size: 16px; }
+    .tt-head span { font-size: 12px; color: var(--ink-2); }
+    .tt-grid { display: grid; grid-template-columns: 34px repeat(5, 1fr); gap: 5px; }
+    .tt-grid .d { font-size: 11px; font-weight: 600; color: var(--ink-3); text-align: center; text-transform: uppercase; letter-spacing: 0.06em; }
+    .tt-grid .p { font-size: 11px; color: var(--ink-3); display: grid; place-items: center; }
+    .tt-cell { height: 40px; border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 700; transition: transform .15s ease; cursor: default; }
+    .tt-cell:hover { transform: scale(1.06); z-index: 2; }
+    .tt-cell svg { width: 13px; height: 13px; }
+    .tt-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--ink-2); }
+
+    /* ---------- Sections ---------- */
+    section.block { padding: 56px 0 8px; scroll-margin-top: 64px; }
+    .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: end; margin-bottom: 22px; }
+    .period-tag { font-family: "Fraunces", serif; font-size: 13px; font-weight: 700; color: var(--accent);
+      border: 1.5px solid var(--accent); border-radius: 8px; padding: 4px 9px; white-space: nowrap; }
+    .sec-head h2 { font-size: clamp(22px, 2.6vw, 30px); }
+    .sec-head p { margin: 6px 0 0; color: var(--ink-2); max-width: 75ch; grid-column: 1 / -1; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+    .card h3 { font-size: 17px; margin-bottom: 4px; }
+    .card .sub { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    @media (max-width: 920px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* KPI tiles */
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: -28px; position: relative; }
+    @media (max-width: 1080px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; margin-top: 16px; } }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+      border-top: 3px solid var(--kc, var(--accent)); }
+    .kpi .l { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+    .kpi .v { font-size: 28px; font-weight: 700; margin: 4px 0 2px; letter-spacing: -0.02em; }
+    .kpi .s { font-size: 12px; color: var(--ink-3); }
+
+    /* Controls */
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; padding: 7px 10px; max-width: 100%; }
+    .btn-ghost { font: inherit; font-size: 13px; background: none; border: 1px solid var(--line); color: var(--ink-2);
+      border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+
+    /* Explorer */
+    .explorer { display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+    @media (max-width: 920px) { .explorer { grid-template-columns: 1fr; } }
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px; }
+    canvas { width: 100%; height: 100%; display: block; border-radius: 12px; background: var(--surface); }
+    .legend { display: flex; flex-direction: column; gap: 8px; }
+    .lg { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+    .lg:hover { background: var(--surface-2); }
+    .lg[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .lg b { font-size: 13px; display: block; line-height: 1.3; }
+    .lg span { font-size: 12px; color: var(--ink-2); }
+    .seq-legend { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--seq-0), var(--seq-1), var(--seq-2), var(--seq-3), var(--seq-4)); }
+    #tooltip { position: fixed; pointer-events: none; z-index: 60; display: none; background: var(--ink); color: var(--surface);
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; max-width: 280px; box-shadow: 0 12px 28px rgba(0,0,0,0.3); }
+    #tooltip .t { font-weight: 700; margin-bottom: 2px; }
+    #tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
+    #tooltip .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+    /* SVG charts */
+    .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart .grid line { stroke: var(--line); stroke-width: 1; }
+    .chart .axis text, .chart .lbl { fill: var(--ink-2); font-size: 11px; font-family: inherit; }
+    .chart .axis line { stroke: var(--line-strong); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+    .chart-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .chart-legend i.box { height: 10px; width: 10px; border-radius: 3px; }
+
+    /* Archetype cards */
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .arch { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+      border-left: 5px solid var(--c); display: flex; flex-direction: column; gap: 12px; }
+    .arch-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .arch h3 { font-size: 18px; line-height: 1.2; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+    .drivers { display: grid; gap: 6px; }
+    .drv { display: grid; grid-template-columns: 112px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
+    .drv .bar { position: relative; height: 8px; background: var(--surface-2); border-radius: 4px; }
+    .drv .bar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--line-strong); }
+    .drv .bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .arch .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .arch .stats div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+    .arch .stats b { display: block; font-size: 17px; }
+    .arch .stats span { font-size: 11px; color: var(--ink-2); }
+    .strategy { font-size: 13px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+    .strategy b { color: var(--accent); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 12px; color: var(--ink-2); font-weight: 600; background: var(--surface-2); }
+    td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.hl td { background: var(--accent-soft); font-weight: 600; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .heat td.h { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 92px; }
+    details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); margin: 12px 0 8px; font-weight: 600; }
+
+    /* Checks list */
+    .checks { display: grid; gap: 10px; }
+    .check { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .check b { font-size: 14px; }
+    .check .val { font-size: 20px; font-weight: 700; text-align: right; grid-row: span 2; align-self: center; }
+    .check span { font-size: 12.5px; color: var(--ink-2); }
+    .meter { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+    .meter i { display: block; height: 100%; background: var(--s2); border-radius: 3px; }
+
+    /* Limitations */
+    .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .limit { border: 1px dashed var(--line-strong); border-radius: 14px; padding: 16px; background: var(--surface); }
+    .limit h3 { font-size: 16px; margin-bottom: 6px; }
+    .limit p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+    /* Figures */
+    .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    @media (max-width: 640px) { .figs { grid-template-columns: 1fr; } }
+    .fig { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; cursor: zoom-in; padding: 0; text-align: left; font: inherit; color: inherit; }
+    .fig img { width: 100%; display: block; background: #FBF8F2; aspect-ratio: 16 / 8; object-fit: cover; object-position: top; }
+    .fig div { padding: 10px 14px; font-size: 13px; font-weight: 600; }
+    .fig div span { color: var(--ink-3); font-weight: 500; margin-right: 6px; }
+    #lightbox { position: fixed; inset: 0; background: rgba(20, 12, 18, 0.82); display: none; z-index: 80; padding: 24px; align-items: center; justify-content: center; cursor: zoom-out; }
+    #lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+
+    footer { margin-top: 64px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+    .err { margin: 24px; padding: 16px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+
+    /* ---------- Interactive Lab & Simulator ---------- */
+    .btn-primary {
+      font: inherit; font-size: 13.5px; font-weight: 600;
+      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+      padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: opacity .15s ease, transform .1s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      font: inherit; font-size: 12.5px; font-weight: 600;
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .preset-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .slider-grid { grid-template-columns: 1fr; } }
+    .sl-item label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .sl-item label span { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .sl-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .sim-result {
+      background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px;
+    }
+    .sim-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .risk-pill {
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .lab-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .lab-field { display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+    .status-msg { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; min-height: 18px; }
+    .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .stepper { grid-template-columns: 1fr; } }
+    .step-btn {
+      text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
+      cursor: pointer; font: inherit; transition: border-color .15s, transform .1s, background .15s;
+      display: grid; gap: 3px;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .step-btn:disabled { opacity: 0.5; cursor: wait; }
+    .step-btn.done { border-color: var(--s2); background: color-mix(in srgb, var(--s2) 10%, var(--surface)); }
+    .step-btn.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .step-btn .st-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+    .step-btn.done .st-top { color: var(--s2); }
+    .step-btn b { font-size: 14px; }
+    .step-btn span { font-size: 12px; color: var(--ink-2); }
+    .empty-stage {
+      border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 28px 20px;
+      text-align: center; background: var(--surface); color: var(--ink-2); margin-bottom: 14px;
+    }
+    .empty-stage p { margin: 0 0 12px; font-size: 14px; }
+    .hidden-stage { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">Timetable <span>Scenario Atlas</span></div>
+      <nav class="periods" aria-label="Sections">
+        <a href="#lab"><b>Lab</b>Interactive</a>
+        <a href="#reduce"><b>P1</b>Reduction</a>
+        <a href="#explore"><b>P2</b>Scenario map</a>
+        <a href="#archetypes"><b>P3</b>Archetypes</a>
+        <a href="#validate"><b>P4</b>Validation</a>
+        <a href="#limits"><b>P5</b>Limitations</a>
+        <a href="#figures"><b>P6</b>Figures</a>
+      </nav>
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle colour theme">◐ <span>Theme</span></button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">INT 396 · PCA &amp; clustering</div>
+        <h1>Simplifying <em>timetable constraints</em> to find scheduling scenarios that behave alike</h1>
+        <p class="lede" id="lede">Course, faculty and room constraints from many departments are reduced with PCA, checked to
+          make sure the scheduling-conflict signal survives, then clustered into scheduling archetypes.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+          <a href="#lab" class="btn-primary" style="text-decoration:none;">Try Interactive Lab ↓</a>
+          <a href="#explore" class="btn-ghost" style="text-decoration:none;">Explore Scenario Map</a>
+        </div>
+        <div class="objectives">
+          <div class="obj"><div class="tag">01</div><div><b>Compile</b><span id="obj1">Course, faculty and room-constraint features across departments.</span></div></div>
+          <div class="obj"><div class="tag">02</div><div><b>Reduce</b><span id="obj2">PCA that keeps the scheduling-conflict signal.</span></div></div>
+          <div class="obj"><div class="tag">03</div><div><b>Cluster</b><span id="obj3">Group structurally similar scheduling scenarios.</span></div></div>
+        </div>
+      </div>
+      <div class="tt" aria-label="A sample week of scenarios coloured by archetype">
+        <div class="tt-head"><h3>A week of scenarios</h3><span>30 sampled scenarios · coloured by archetype</span></div>
+        <div class="tt-grid" id="tt-grid"></div>
+        <div class="tt-legend" id="tt-legend"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kpis" id="kpis"></div>
+
+    <!-- Interactive Lab -->
+    <section class="block" id="lab">
+      <div class="sec-head">
+        <div class="period-tag">LAB</div>
+        <h2>Step-by-Step Interactive Pipeline</h2>
+        <p>Nothing is pre-loaded as a static chart — click <b>Step 1 → Step 2 → Step 3</b> (or <b>▶ Run All</b>) to compile the dataset, run PCA, and cluster scenarios live, or reset anytime to walk through it again.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="stepper">
+          <button class="step-btn next" id="btn-step1" type="button">
+            <div class="st-top"><span>Step 01</span><span id="badge-step1">Click to run</span></div>
+            <b>1. Compile Constraints</b>
+            <span>Generate 30 Course, Faculty &amp; Room features across 10 departments</span>
+          </button>
+          <button class="step-btn" id="btn-step2" type="button">
+            <div class="st-top"><span>Step 02</span><span id="badge-step2">Pending</span></div>
+            <b>2. Apply PCA &amp; Signal Check</b>
+            <span>Reduce 30-D → PCs &amp; verify conflict prediction R²</span>
+          </button>
+          <button class="step-btn" id="btn-step3" type="button">
+            <div class="st-top"><span>Step 03</span><span id="badge-step3">Pending</span></div>
+            <b>3. Cluster &amp; Plot Figures</b>
+            <span>Run K-Means / Ward / GMM &amp; generate all 7 figures</span>
+          </button>
+        </div>
+
+        <div class="lab-form">
+          <div class="lab-field">
+            <span>Scenarios</span>
+            <select id="lab-scenarios">
+              <option value="150">150 scenarios</option>
+              <option value="250" selected>250 scenarios</option>
+              <option value="400">400 scenarios</option>
+            </select>
+          </div>
+          <div class="lab-field">
+            <span>PCA Components</span>
+            <select id="lab-components">
+              <option value="auto" selected>Auto (Parallel + 1-SE)</option>
+              <option value="2">2 PCs</option>
+              <option value="3">3 PCs</option>
+              <option value="4">4 PCs</option>
+              <option value="5">5 PCs</option>
+              <option value="7">7 PCs</option>
+            </select>
+          </div>
+          <div class="lab-field">
+            <span>Clusters (k)</span>
+            <select id="lab-clusters">
+              <option value="auto" selected>Auto (GMM BIC)</option>
+              <option value="3">3 clusters</option>
+              <option value="4">4 clusters</option>
+              <option value="5">5 clusters</option>
+              <option value="6">6 clusters</option>
+            </select>
+          </div>
+          <div class="lab-field">
+            <span>Seed</span>
+            <select id="lab-seed">
+              <option value="42" selected>42</option>
+              <option value="7">7</option>
+              <option value="99">99</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="run-pipeline-btn" type="button">▶ Run All Steps</button>
+          <button class="btn-ghost" id="reset-pipeline-btn" type="button">↺ Reset / Clear Graphs</button>
+        </div>
+        <div class="status-msg" id="lab-status">Workspace cleared — click <b>1. Compile Constraints</b> or <b>▶ Run All Steps</b> to start.</div>
+        <div id="compile-preview" class="hidden-stage" style="margin-top:14px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;" id="compile-summary-line"></div>
+          <div class="table-wrap"><table id="compile-table"></table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Simulate &amp; Classify Your Own Department Scenario</h3>
+        <p class="sub">After clustering (Step 3), pick a preset or drag sliders to project a hypothetical department onto the Scenario Map as a <b>★ star</b>.</p>
+        <div class="preset-row" id="preset-row">
+          <button class="preset-btn" data-preset="lab" type="button">Engineering Lab Crunch</button>
+          <button class="preset-btn" data-preset="elective" type="button">Cross-Dept Elective Surge</button>
+          <button class="preset-btn" data-preset="faculty" type="button">Faculty Shortage Peak</button>
+          <button class="preset-btn" data-preset="lecture" type="button">Large Lecture Crunch</button>
+          <button class="preset-btn" data-preset="balanced" type="button">Balanced Term</button>
+        </div>
+        <div class="slider-grid" id="sim-sliders"></div>
+        <div class="sim-result" id="sim-result">
+          <div class="sim-top">
+            <div><span style="font-size:12px;color:var(--ink-2);display:block;">Classified Scheduling Archetype</span><b id="sim-arch" style="font-size:17px;">Run Step 3 (or ▶ Run All Steps) first, then move any slider…</b></div>
+            <span class="risk-pill" id="sim-risk">Waiting</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;">
+            <span>Predicted Conflict Index: <b id="sim-conflict" class="num">–</b></span>
+            <span>PCA Coordinates: <b id="sim-coords" class="num">–</b></span>
+          </div>
+          <div style="font-size:13px;color:var(--ink-2);" id="sim-strategy"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P1: Reduction -->
+    <section class="block" id="reduce">
+      <div class="sec-head">
+        <div class="period-tag">P1</div>
+        <h2>Reduction that keeps the conflict signal</h2>
+        <p id="reduce-sub"></p>
+      </div>
+      <div class="empty-stage" id="empty-p1">
+        <p>PCA has not been executed yet. Click below to reduce the 30 constraint features and draw the conflict-signal curves.</p>
+        <button class="btn-primary" id="inline-pca-btn" type="button">2. Run PCA &amp; Draw Charts</button>
+      </div>
+      <div class="grid-3 hidden-stage" id="p1-content">
+        <div class="card">
+          <h3>Cross-validated R² by number of components</h3>
+          <p class="sub">Scaler and PCA are refit inside every training fold, so nothing leaks from the test folds. Hover to read values.</p>
+          <div class="chart" id="chart-r2"></div>
+          <details>
+            <summary>View as table</summary>
+            <div class="table-wrap"><table id="signal-table"></table></div>
+          </details>
+        </div>
+        <div class="card">
+          <h3>Conflict signal per component</h3>
+          <p class="sub">|correlation| of each component with the conflict index. Kept components are in rust.</p>
+          <div class="chart" id="chart-pc"></div>
+          <h3 style="margin-top:18px;">Every conflict outcome</h3>
+          <p class="sub">Ridge CV R², all 30 features vs. the reduced space.</p>
+          <div class="table-wrap"><table id="target-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P2: Explorer -->
+    <section class="block" id="explore">
+      <div class="sec-head">
+        <div class="period-tag">P2</div>
+        <h2>The scheduling-scenario map</h2>
+        <p>Every dot is one department-term scenario projected by PCA. Switch axes or clustering algorithms below, or click an archetype to isolate it.</p>
+      </div>
+      <div class="empty-stage" id="empty-p2">
+        <p>Run <b>Step 2 (Apply PCA)</b> to project scenarios onto the map, then <b>Step 3 (Cluster Scenarios)</b> to color them into archetypes.</p>
+        <button class="btn-primary" id="inline-map-btn" type="button">2. Run PCA &amp; Plot Scenario Map</button>
+      </div>
+      <div class="card hidden-stage" id="p2-content">
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Colour by">
+            <button data-mode="cluster" aria-pressed="true">Archetype</button>
+            <button data-mode="macro" aria-pressed="false">Macro-regime</button>
+            <button data-mode="conflict" aria-pressed="false">Conflict index</button>
+          </div>
+          <div class="seg" id="algo-seg" role="group" aria-label="Clustering algorithm">
+            <button data-algo="cluster" aria-pressed="true">K-Means</button>
+            <button data-algo="ward_cluster" aria-pressed="false">Ward</button>
+            <button data-algo="gmm_cluster" aria-pressed="false">GMM</button>
+          </div>
+          <div class="seg" id="axes-seg" role="group" aria-label="PCA Axes">
+            <button data-axes="PC1,PC2" aria-pressed="true">PC1 vs PC2</button>
+            <button data-axes="PC1,PC3" aria-pressed="false">PC1 vs PC3</button>
+            <button data-axes="PC2,PC3" aria-pressed="false">PC2 vs PC3</button>
+          </div>
+          <select id="dept-filter" aria-label="Department filter"><option value="ALL">All departments</option></select>
+          <button class="btn-ghost" id="reset">Reset</button>
+        </div>
+        <div class="explorer">
+          <div class="canvas-wrap"><canvas id="map" aria-label="Scatter plot of scenarios in PCA space"></canvas></div>
+          <div>
+            <div class="legend" id="map-legend"></div>
+            <div id="seq-key" style="display:none;margin-top:14px;">
+              <div class="seq-legend"></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-top:4px;"><span id="seq-min"></span><span>conflict index</span><span id="seq-max"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P3: Archetypes -->
+    <section class="block" id="archetypes">
+      <div class="sec-head">
+        <div class="period-tag">P3</div>
+        <h2>Scheduling archetypes</h2>
+        <p id="arch-sub"></p>
+      </div>
+      <div class="empty-stage" id="empty-p3">
+        <p>Clustering has not been run yet. Click below to discover the scheduling scenario archetypes and solver strategies.</p>
+        <button class="btn-primary" id="inline-cluster-btn" type="button">3. Cluster Scenarios &amp; Build Archetypes</button>
+      </div>
+      <div class="hidden-stage" id="p3-content">
+        <div class="grid-2" id="macro-cards" style="margin-bottom:18px;"></div>
+        <div class="arch-grid" id="arch-grid"></div>
+      </div>
+    </section>
+
+    <!-- P4: Validation -->
+    <section class="block" id="validate">
+      <div class="sec-head">
+        <div class="period-tag">P4</div>
+        <h2>Are the clusters real?</h2>
+        <p>The cluster count is chosen only from the data's own structure. The true scenario types are revealed afterwards, as a check.</p>
+      </div>
+      <div class="empty-stage" id="empty-p4">
+        <p>Run <b>Step 3 (Cluster Scenarios)</b> to generate the cross-tabulation heatmap, ARI curve, and bootstrap stability checks.</p>
+      </div>
+      <div class="hidden-stage" id="p4-content">
+        <div class="card" style="margin-bottom:18px;">
+          <h3>Archetypes vs. true scenario types</h3>
+          <p class="sub" id="heat-sub"></p>
+          <div class="table-wrap"><table class="heat" id="heat"></table></div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>What do the clusters recover as k grows?</h3>
+            <p class="sub">Agreement with scenario type peaks early. Past that, extra clusters start splitting by department instead.</p>
+            <div class="chart" id="chart-ari"></div>
+          </div>
+          <div class="card">
+            <h3>Robustness checks</h3>
+            <p class="sub">ARI: 1 = identical partitions, 0 = chance.</p>
+            <div class="checks" id="checks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P5: Limitations -->
+    <section class="block" id="limits">
+      <div class="sec-head">
+        <div class="period-tag">P5</div>
+        <h2>Limitations &amp; next steps</h2>
+      </div>
+      <div class="limits">
+        <div class="limit"><h3>Synthetic data</h3><p>Conflict outcomes are calculated from the input features, so high R² is partly built in. The meaningful result is the <em>relative</em> comparison: PCA vs. the full feature space vs. PLS.</p></div>
+        <div class="limit"><h3>Scenario type ↔ department</h3><p>About 65% of scenarios take their department's typical type, so the two ARI scores are not fully independent.</p></div>
+        <div class="limit"><h3>Linear reduction</h3><p>The random-forest model loses no conflict signal after reduction, which suggests little nonlinear structure is missed. Kernel PCA and UMAP were not tested.</p></div>
+        <div class="limit"><h3>Next: real instances</h3><p>Extract the same 30 features from International Timetabling Competition 2019 instances, and replace the formula-based index with violations from actually running a solver.</p></div>
+      </div>
+    </section>
+
+    <!-- P6: Figures -->
+    <section class="block" id="figures">
+      <div class="sec-head">
+        <div class="period-tag">P6</div>
+        <h2>Report figures</h2>
+        <p>Generated live by Python <code>matplotlib</code> when Step 3 runs. Click any figure to enlarge it.</p>
+      </div>
+      <div class="empty-stage" id="empty-p6">
+        <p>Figures are generated after clustering completes in <b>Step 3</b>.</p>
+      </div>
+      <div class="figs hidden-stage" id="figs"></div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">PCA-Based Simplification of Multi-Disciplinary Timetable Constraint Data for Scheduling Scenario Clustering · generated from <code>python main.py</code></div></footer>
+
+  <div id="tooltip" role="tooltip"></div>
+  <div id="lightbox"><img alt="" /></div>
+
+  <script>
+  (() => {
+    // ---------- Theme ----------
+    const root = document.documentElement;
+    const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+                    set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+    const saved = store.get("tsa-theme");
+    if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+    const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const redrawers = [];
+    document.getElementById("theme-btn").onclick = () => {
+      root.dataset.theme = isDark() ? "light" : "dark";
+      store.set("tsa-theme", root.dataset.theme);
+      redrawers.forEach(f => f());
+    };
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => redrawers.forEach(f => f()));
+
+    const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
+    const seriesColor = (i) => css(`--s${(i % 6) + 1}`);
+    const SHAPES = ["circle", "square", "triangle", "diamond", "tri-down", "plus"];
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pct = (x, d = 1) => x == null ? "–" : `${(100 * x).toFixed(d)}%`;
+    const f3 = (x) => x == null || x === "" ? "–" : Number(x).toFixed(3);
+
+    function shapeSVG(i, color, size = 14) {
+      const s = SHAPES[i % SHAPES.length], h = size / 2;
+      const paths = {
+        circle: `<circle cx="${h}" cy="${h}" r="${h - 1.5}"/>`,
+        square: `<rect x="2" y="2" width="${size - 4}" height="${size - 4}" rx="1.5"/>`,
+        triangle: `<path d="M${h} 1.5 L${size - 1.5} ${size - 2} L1.5 ${size - 2}Z"/>`,
+        diamond: `<path d="M${h} 1 L${size - 1} ${h} L${h} ${size - 1} L1 ${h}Z"/>`,
+        "tri-down": `<path d="M1.5 2 L${size - 1.5} 2 L${h} ${size - 1.5}Z"/>`,
+        plus: `<path d="M${h - 2} 1.5h4v${h - 3.5}h${h - 3.5}v4h-${h - 3.5}v${h - 3.5}h-4v-${h - 3.5}h-${h - 3.5}v-4h${h - 3.5}z"/>`,
+      };
+      return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" fill="${color}" aria-hidden="true">${paths[s]}</svg>`;
+    }
+    function drawShape(ctx, i, x, y, r) {
+      const s = SHAPES[i % SHAPES.length];
+      ctx.beginPath();
+      if (s === "circle") ctx.arc(x, y, r, 0, Math.PI * 2);
+      else if (s === "square") ctx.rect(x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76);
+      else if (s === "triangle") { ctx.moveTo(x, y - r * 1.15); ctx.lineTo(x + r * 1.1, y + r * 0.85); ctx.lineTo(x - r * 1.1, y + r * 0.85); ctx.closePath(); }
+      else if (s === "diamond") { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r * 1.2, y); ctx.lineTo(x, y + r * 1.2); ctx.lineTo(x - r * 1.2, y); ctx.closePath(); }
+      else if (s === "tri-down") { ctx.moveTo(x - r * 1.1, y - r * 0.85); ctx.lineTo(x + r * 1.1, y - r * 0.85); ctx.lineTo(x, y + r * 1.15); ctx.closePath(); }
+      else { const t = r * 0.42; ctx.rect(x - t, y - r, 2 * t, 2 * r); ctx.rect(x - r, y - t, 2 * r, 2 * t); }
+    }
+
+    function hexToRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+    function seqColor(t) {
+      const stops = [0, 1, 2, 3, 4].map(i => hexToRgb(css(`--seq-${i}`)));
+      t = Math.max(0, Math.min(1, t)) * 4;
+      const i = Math.min(3, Math.floor(t)), f = t - i;
+      const c = stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+      return `rgb(${c.join(",")})`;
+    }
+
+    // ---------- CSV ----------
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const split = (line) => { const out = []; let cur = "", q = false;
+        for (let i = 0; i < line.length; i++) { const ch = line[i];
+          if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+          else if (ch === "," && !q) { out.push(cur); cur = ""; } else cur += ch; }
+        out.push(cur); return out; };
+      const head = split(lines[0]);
+      return lines.slice(1).map(l => { const v = split(l), o = {};
+        head.forEach((h, i) => { const x = v[i] ?? ""; o[h] = x !== "" && !isNaN(Number(x)) ? Number(x) : (x === "True" ? true : x === "False" ? false : x); });
+        return o; });
+    }
+    const getText = (u) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "");
+    const tip = document.getElementById("tooltip");
+    function showTip(html, e) {
+      tip.innerHTML = html; tip.style.display = "block";
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 14, y = e.clientY + 14;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+      if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+    const hideTip = () => { tip.style.display = "none"; };
+
+    // ---------- Generic SVG line chart with crosshair ----------
+    function lineChart(el, { xs, series, yMin = 0, yMax = 1, ref, bands = [], yLabel, xLabel = "k", xFmt = (v) => v }) {
+      const draw = () => {
+        const W = 640, H = 300, m = { l: 44, r: 12, t: 14, b: 36 };
+        const iw = W - m.l - m.r, ih = H - m.t - m.b;
+        const xi = (i) => m.l + (xs.length === 1 ? iw / 2 : (i / (xs.length - 1)) * iw);
+        const y = (v) => m.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+        const ticks = 5, gy = [...Array(ticks + 1)].map((_, i) => yMin + (i * (yMax - yMin)) / ticks);
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yLabel)}">`;
+        bands.forEach(b => { const i = xs.indexOf(b.x); if (i < 0) return; const bw = Math.max(14, iw / xs.length * 0.7);
+          svg += `<rect x="${xi(i) - bw / 2}" y="${m.t}" width="${bw}" height="${ih}" fill="${css("--ink")}" opacity="0.06" rx="4"/>`;
+          svg += `<text class="lbl" x="${xi(i)}" y="${m.t + 12}" text-anchor="middle" font-weight="600" fill="${css("--ink")}">${esc(b.label)}</text>`; });
+        svg += `<g class="grid">${gy.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`).join("")}</g>`;
+        svg += `<g class="axis">${gy.map(v => `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${(+v.toFixed(2))}</text>`).join("")}`;
+        svg += xs.map((v, i) => `<text x="${xi(i)}" y="${H - m.b + 16}" text-anchor="middle">${xFmt(v)}</text>`).join("");
+        svg += `<text x="${m.l + iw / 2}" y="${H - 4}" text-anchor="middle">${esc(xLabel)}</text></g>`;
+        if (ref) { svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ref.v)}" y2="${y(ref.v)}" stroke="${css("--ink-2")}" stroke-width="1.2"/>`;
+          svg += `<text class="lbl" x="${W - m.r}" y="${y(ref.v) - 6}" text-anchor="end">${esc(ref.label)}</text>`; }
+        series.forEach(s => {
+          const pts = s.values.map((v, i) => v == null ? null : [xi(i), y(v)]).filter(Boolean);
+          svg += `<polyline fill="none" stroke="${s.color()}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+          svg += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${s.color()}" stroke="${css("--surface")}" stroke-width="1.5"/>`).join("");
+        });
+        svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${css("--ink-3")}" stroke-width="1" opacity="0"/>`;
+        svg += `<rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+        const legend = `<div class="chart-legend">${series.map(s => `<span><i style="background:${s.color()}"></i>${esc(s.name)}</span>`).join("")}</div>`;
+        el.innerHTML = legend + svg;
+        const svgEl = el.querySelector("svg"), hit = svgEl.querySelector(".hit"), xh = svgEl.querySelector(".xh");
+        hit.addEventListener("mousemove", (e) => {
+          const r = svgEl.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width);
+          let best = 0, bd = Infinity; xs.forEach((_, i) => { const d = Math.abs(xi(i) - px); if (d < bd) { bd = d; best = i; } });
+          xh.setAttribute("x1", xi(best)); xh.setAttribute("x2", xi(best)); xh.setAttribute("opacity", "1");
+          showTip(`<div class="t">${esc(xLabel)} = ${xFmt(xs[best])}</div>` + series.map(s =>
+            `<div class="row"><span><span class="sw" style="background:${s.color()}"></span>${esc(s.name)}</span><b>${s.values[best] == null ? "–" : s.values[best].toFixed(3)}</b></div>`).join(""), e);
+        });
+        hit.addEventListener("mouseleave", () => { xh.setAttribute("opacity", "0"); hideTip(); });
+      };
+      draw(); redrawers.push(draw);
+    }
+
+    function barChart(el, { labels, values, highlight, yMax = 1, label }) {
+      const draw = () => {
+        const W = 420, H = 220, m = { l: 34, r: 8, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+        const bw = iw / labels.length;
+        const y = (v) => m.t + ih - (v / yMax) * ih;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+        svg += `<g class="grid">${[0, .25, .5, .75, 1].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v * yMax)}" y2="${y(v * yMax)}"/>`).join("")}</g>`;
+        svg += `<g class="axis">${[0, .5, 1].map(v => `<text x="${m.l - 6}" y="${y(v * yMax) + 4}" text-anchor="end">${(v * yMax).toFixed(1)}</text>`).join("")}</g>`;
+        values.forEach((v, i) => {
+          const x = m.l + i * bw + bw * 0.16, w = bw * 0.68, c = highlight[i] ? css("--accent") : css("--muted-fill");
+          svg += `<rect x="${x}" y="${y(v)}" width="${w}" height="${Math.max(0, m.t + ih - y(v))}" rx="3" fill="${c}"><title>${labels[i]}: ${v.toFixed(3)}</title></rect>`;
+          if (v > 0.12) svg += `<text class="lbl" x="${x + w / 2}" y="${y(v) - 5}" text-anchor="middle" fill="${css("--ink")}">${v.toFixed(2)}</text>`;
+          svg += `<text class="lbl" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${labels[i]}</text>`;
+        });
+        el.innerHTML = `<div class="chart-legend"><span><i class="box" style="background:${css("--accent")}"></i>kept</span><span><i class="box" style="background:${css("--muted-fill")}"></i>dropped</span></div>` + svg + `</svg>`;
+      };
+      draw(); redrawers.push(draw);
+    }
+
+    // ---------- Interactive State & Renderers ----------
+    let simPoint = null;
+    let mapRedraw = () => {};
+    let state = { stage: 0, S: null, scen: [], prof: [], sig: [], pcs: [], macro: [], ct: [], sweep: [], targ: [] };
+    let mapOpts = { mode: "cluster", algo: "cluster", xAxis: "PC1", yAxis: "PC2", focus: null };
+
+    function setStepUI(stage) {
+      state.stage = stage;
+      const b1 = document.getElementById("btn-step1"), b2 = document.getElementById("btn-step2"), b3 = document.getElementById("btn-step3");
+      const g1 = document.getElementById("badge-step1"), g2 = document.getElementById("badge-step2"), g3 = document.getElementById("badge-step3");
+      [b1, b2, b3].forEach(b => b.classList.remove("done", "next"));
+      if (stage >= 1) { b1.classList.add("done"); g1.textContent = "Done ✓"; } else { b1.classList.add("next"); g1.textContent = "Click to run"; }
+      if (stage >= 2) { b2.classList.add("done"); g2.textContent = "Done ✓"; } else { if (stage === 1) b2.classList.add("next"); g2.textContent = stage === 1 ? "Next step" : "Pending"; }
+      if (stage >= 3) { b3.classList.add("done"); g3.textContent = "Done ✓"; } else { if (stage === 2) b3.classList.add("next"); g3.textContent = stage === 2 ? "Next step" : "Pending"; }
+
+      const toggle = (emptyId, contentId, show) => {
+        document.getElementById(emptyId).classList.toggle("hidden-stage", show);
+        document.getElementById(contentId).classList.toggle("hidden-stage", !show);
+      };
+      toggle("empty-p1", "p1-content", stage >= 2);
+      toggle("empty-p2", "p2-content", stage >= 2);
+      toggle("empty-p3", "p3-content", stage >= 3);
+      toggle("empty-p4", "p4-content", stage >= 3);
+      toggle("empty-p6", "figs", stage >= 3);
+    }
+
+    function renderKPIs(S) {
+      if (!S) {
+        const blanks = [
+          ["Feature compression", "30 → ?", "Run Step 2 (PCA)", "--s1"],
+          ["Conflict signal kept", "–", "Run Step 2 (PCA)", "--s2"],
+          ["PCA vs. supervised PLS", "–", "Run Step 2 (PCA)", "--s5"],
+          ["Archetypes", "–", "Run Step 3 (Cluster)", "--s3"],
+          ["Matches true scenario type", "–", "Run Step 3 (Validate)", "--s4"],
+        ];
+        document.getElementById("kpis").innerHTML = blanks.map(([l, v, s, c]) =>
+          `<div class="kpi" style="--kc:var(${c})"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+        return;
+      }
+      const K = S.n_components_selected;
+      const kpis = [
+        ["Feature compression", `${S.n_input_features} → ${K}`, `${(100 * (1 - K / S.n_input_features)).toFixed(1)}% fewer dimensions`, "--s1"],
+        ["Conflict signal kept", pct(S.signal_retention_ratio_linear), `linear · ${pct(S.signal_retention_ratio_nonlinear, 0)} nonlinear`, "--s2"],
+        ["PCA vs. supervised PLS", pct(S.pca_vs_pls_ratio), "of the best possible with the same k", "--s5"],
+        ["Archetypes", S.optimal_k == null ? "–" : `${S.optimal_k}`, S.macro_k == null ? "Run Step 3 to cluster" : `nested in ${S.macro_k} macro-regimes (${pct(S.nesting_purity, 0)} pure)`, "--s3"],
+        ["Matches true scenario type", S.regime_ari == null ? "–" : S.regime_ari.toFixed(2), S.department_ari == null ? "Run Step 3 to validate" : `ARI · vs ${S.department_ari.toFixed(2)} for department`, "--s4"],
+      ];
+      document.getElementById("kpis").innerHTML = kpis.map(([l, v, s, c]) =>
+        `<div class="kpi" style="--kc:var(${c})"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+    }
+
+    function renderHeroTimetable() {
+      const tt = document.getElementById("tt-grid");
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+      let html = `<div></div>` + days.map(d => `<div class="d">${d}</div>`).join("");
+      const scen = state.scen;
+      if (!scen.length || state.stage < 3) {
+        for (let p = 0; p < 6; p++) {
+          html += `<div class="p">P${p + 1}</div>`;
+          for (let d = 0; d < 5; d++) {
+            html += `<div class="tt-cell" style="background:var(--muted-fill);color:var(--ink-2)">?</div>`;
+          }
+        }
+        tt.innerHTML = html;
+        document.getElementById("tt-legend").innerHTML = `<span style="color:var(--ink-3)">Click Step 1 → Step 2 → Step 3 to colour scenarios by archetype.</span>`;
+        return;
+      }
+      const step = scen.length / 30;
+      for (let p = 0; p < 6; p++) {
+        html += `<div class="p">P${p + 1}</div>`;
+        for (let d = 0; d < 5; d++) {
+          const s = scen[Math.floor((p * 5 + d) * step)];
+          html += `<div class="tt-cell" data-c="${s.cluster}" title="${esc(s.scenario_id)} · ${esc(s.department)} · ${esc(s.cluster_archetype)}">${shapeSVG(s.cluster, "#fff", 13)}</div>`;
+        }
+      }
+      tt.innerHTML = html;
+      const paintTT = () => tt.querySelectorAll(".tt-cell").forEach(c => c.style.background = seriesColor(+c.dataset.c));
+      paintTT(); redrawers.push(paintTT);
+      const ttLegend = () => document.getElementById("tt-legend").innerHTML = state.prof.map(p =>
+        `<span style="display:inline-flex;gap:6px;align-items:center;">${shapeSVG(p.cluster, seriesColor(p.cluster), 12)}C${p.cluster} ${esc(p.archetype)}</span>`).join("");
+      ttLegend(); redrawers.push(ttLegend);
+    }
+
+    function renderPCAStage() {
+      const { S, sig, pcs, targ } = state;
+      const K = S.n_components_selected;
+      document.getElementById("reduce-sub").innerHTML =
+        `Selected <b>k = ${K}</b> by <i>${esc(S.component_selection_rule)}</i>. Kaiser would keep ${S.kaiser_count}; an 85% variance threshold would keep ${S.variance_threshold_count}, but the extra components add variance without adding conflict signal.`;
+      const sigC = sig.filter(r => r.n_components <= 15);
+      if (sigC.length) {
+        lineChart(document.getElementById("chart-r2"), {
+          xs: sigC.map(r => r.n_components), yMin: 0, yMax: 1, yLabel: "CV R²", xLabel: "components kept",
+          ref: { v: S.full_space_r2_linear, label: `all ${S.n_input_features} features · ${S.full_space_r2_linear.toFixed(3)}` },
+          bands: [{ x: K, label: `k = ${K}` }],
+          series: [
+            { name: "PCA → Ridge", color: () => css("--s1"), values: sigC.map(r => r.cv_r2_linear) },
+            { name: "PCA → Random forest", color: () => css("--s2"), values: sigC.map(r => r.cv_r2_nonlinear) },
+            { name: "PLS (supervised)", color: () => css("--s5"), values: sigC.map(r => r.cv_r2_pls) },
+          ],
+        });
+        document.getElementById("signal-table").innerHTML =
+          `<thead><tr><th>PCs</th><th class="r">Variance</th><th class="r">Ridge R²</th><th class="r">RF R²</th><th class="r">PLS R²</th><th class="r">Retention</th></tr></thead><tbody>` +
+          sig.map(r => `<tr class="${r.n_components === K ? "hl" : ""}"><td>${r.n_components}${r.n_components === K ? " · selected" : ""}</td><td class="r">${pct(r.cumulative_variance_ratio)}</td><td class="r">${f3(r.cv_r2_linear)}</td><td class="r">${f3(r.cv_r2_nonlinear)}</td><td class="r">${f3(r.cv_r2_pls)}</td><td class="r">${pct(r.signal_retention_linear)}</td></tr>`).join("") + `</tbody>`;
+      }
+      if (pcs.length) barChart(document.getElementById("chart-pc"), {
+        labels: pcs.slice(0, 10).map(r => r.component), values: pcs.slice(0, 10).map(r => Math.abs(r.conflict_corr)),
+        highlight: pcs.slice(0, 10).map(r => r.component_index <= K), label: "Conflict correlation per component" });
+      if (targ.length) document.getElementById("target-table").innerHTML =
+        `<thead><tr><th>Outcome</th><th class="r">All 30</th><th class="r">PCA-${K}</th><th class="r">Kept</th></tr></thead><tbody>` +
+        targ.map(r => `<tr><td>${esc(r.target.replaceAll("_", " "))}</td><td class="r">${f3(r.full_r2_linear)}</td><td class="r">${f3(r.pca_r2_linear)}</td><td class="r"><b>${pct(r.retention_linear, 0)}</b></td></tr>`).join("") + `</tbody>`;
+    }
+
+    function renderScenarioMap() {
+      const scen = state.scen, prof = state.prof, macro = state.macro;
+      const canvas = document.getElementById("map"), ctx = canvas.getContext("2d");
+      const deptSel = document.getElementById("dept-filter");
+      const prevDept = deptSel.value || "ALL";
+      deptSel.innerHTML = `<option value="ALL">All departments</option>`;
+      [...new Set(scen.map(s => s.department))].sort().forEach(d => deptSel.insertAdjacentHTML("beforeend", `<option>${esc(d)}</option>`));
+      if ([...deptSel.options].some(o => o.value === prevDept)) deptSel.value = prevDept;
+
+      let pts = [];
+      const cmin = Math.min(...scen.map(s => s.scheduling_conflict_index)), cmax = Math.max(...scen.map(s => s.scheduling_conflict_index));
+      document.getElementById("seq-min").textContent = cmin.toFixed(2);
+      document.getElementById("seq-max").textContent = cmax.toFixed(2);
+
+      function renderLegend() {
+        const el = document.getElementById("map-legend");
+        document.getElementById("seq-key").style.display = mapOpts.mode === "conflict" ? "block" : "none";
+        if (state.stage < 3 && mapOpts.mode !== "conflict") {
+          el.innerHTML = `<div class="lg" style="cursor:default"><span></span><div><b>Unclustered PCA Space</b><span>${scen.length} scenarios projected. Click <b>3. Cluster Scenarios</b> to discover archetypes.</span></div></div>`;
+          return;
+        }
+        if (mapOpts.mode === "macro") {
+          el.innerHTML = macro.map(m => `<div class="lg" style="cursor:default"><span>${shapeSVG(m.macro_regime === 0 ? 0 : 4, seriesColor(m.macro_regime === 0 ? 0 : 4))}</span><div><b>M${m.macro_regime} · ${esc(m.name)}</b><span>${m.scenario_count} scenarios · archetypes ${esc(m.archetypes)}</span></div></div>`).join("");
+          return;
+        }
+        if (mapOpts.algo !== "cluster") {
+          const counts = {};
+          scen.forEach(s => { const cid = s[mapOpts.algo] ?? 0; counts[cid] = (counts[cid] || 0) + 1; });
+          const algoName = mapOpts.algo === "ward_cluster" ? "Ward Hierarchical" : "Gaussian Mixture (GMM)";
+          el.innerHTML = Object.keys(counts).sort((a, b) => +a - +b).map(cid =>
+            `<button class="lg" aria-pressed="${mapOpts.focus === +cid}" data-c="${cid}"><span>${shapeSVG(+cid, seriesColor(+cid))}</span><div><b>${algoName} · Group ${cid}</b><span>${counts[cid]} scenarios</span></div></button>`
+          ).join("");
+        } else {
+          el.innerHTML = prof.map(p => `<button class="lg" aria-pressed="${mapOpts.focus === p.cluster}" data-c="${p.cluster}"><span>${shapeSVG(p.cluster, seriesColor(p.cluster))}</span><div><b>C${p.cluster} · ${esc(p.archetype)}</b><span>${p.scenario_count} scenarios · conflict ${f3(p.mean_scheduling_conflict_index)}</span></div></button>`).join("");
+        }
+        el.querySelectorAll(".lg").forEach(b => b.onclick = () => { const c = +b.dataset.c; mapOpts.focus = mapOpts.focus === c ? null : c; renderLegend(); drawMap(); });
+      }
+
+      function drawMap() {
+        if (!scen.length) return;
+        const dpr = devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = r.width, H = r.height, pad = { l: 40, r: 14, t: 14, b: 34 };
+        ctx.clearRect(0, 0, W, H);
+        const xKey = scen[0][mapOpts.xAxis] !== undefined ? mapOpts.xAxis : "PC1";
+        const yKey = scen[0][mapOpts.yAxis] !== undefined ? mapOpts.yAxis : "PC2";
+        const xs = scen.map(s => s[xKey]), ys = scen.map(s => s[yKey]);
+        const x0 = Math.min(...xs) - 0.6, x1 = Math.max(...xs) + 0.6, y0 = Math.min(...ys) - 0.6, y1 = Math.max(...ys) + 0.6;
+        const sx = x => pad.l + (x - x0) / (x1 - x0) * (W - pad.l - pad.r), sy = y => H - pad.b - (y - y0) / (y1 - y0) * (H - pad.t - pad.b);
+        ctx.strokeStyle = css("--line"); ctx.lineWidth = 1; ctx.font = "11px Instrument Sans, system-ui, sans-serif"; ctx.fillStyle = css("--ink-2");
+        for (let v = Math.ceil(x0); v <= x1; v += 2) { ctx.beginPath(); ctx.moveTo(sx(v), pad.t); ctx.lineTo(sx(v), H - pad.b); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(v, sx(v), H - pad.b + 14); }
+        for (let v = Math.ceil(y0); v <= y1; v += 2) { ctx.beginPath(); ctx.moveTo(pad.l, sy(v)); ctx.lineTo(W - pad.r, sy(v)); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText(v, pad.l - 6, sy(v) + 4); }
+        ctx.strokeStyle = css("--line-strong");
+        ctx.beginPath(); ctx.moveTo(sx(0), pad.t); ctx.lineTo(sx(0), H - pad.b); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(W - pad.r, sy(0)); ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillText(xKey, (pad.l + W - pad.r) / 2, H - 6);
+        ctx.save(); ctx.translate(12, (pad.t + H - pad.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yKey, 0, 0); ctx.restore();
+
+        const dept = deptSel.value, surf = css("--surface"), rad = W < 500 ? 3.6 : 4.6;
+        pts = [];
+        const getCid = (s) => s[mapOpts.algo] ?? s.cluster ?? -1;
+        const order = scen.map((s, i) => i).sort((a, b) => {
+          const on = (s) => (dept === "ALL" || s.department === dept) && (mapOpts.focus === null || getCid(s) === mapOpts.focus);
+          return on(scen[a]) - on(scen[b]);
+        });
+        for (const i of order) {
+          const s = scen[i], cid = getCid(s);
+          const on = (dept === "ALL" || s.department === dept) && (mapOpts.focus === null || cid === mapOpts.focus);
+          const px = sx(s[xKey]), py = sy(s[yKey]);
+          let color, shape;
+          if (mapOpts.mode === "conflict") { color = seqColor((s.scheduling_conflict_index - cmin) / Math.max(cmax - cmin, 1e-6)); shape = 0; }
+          else if (cid < 0) { color = css("--ink-3"); shape = 0; }
+          else if (mapOpts.mode === "macro" && s.macro_regime >= 0) { shape = s.macro_regime === 0 ? 0 : 4; color = seriesColor(shape); }
+          else { shape = cid; color = seriesColor(cid); }
+          ctx.globalAlpha = on ? 0.95 : 0.12;
+          drawShape(ctx, shape, px, py, rad);
+          ctx.fillStyle = color; ctx.fill();
+          if (on) { ctx.lineWidth = 1.3; ctx.strokeStyle = surf; ctx.stroke(); pts.push({ px, py, s }); }
+        }
+        ctx.globalAlpha = 1;
+
+        if (simPoint && simPoint.pc_coordinates && state.stage >= 3) {
+          const px = sx(simPoint.pc_coordinates[xKey] ?? 0);
+          const py = sy(simPoint.pc_coordinates[yKey] ?? 0);
+          ctx.save();
+          ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(154, 52, 18, 0.18)"; ctx.fill();
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const ang = (Math.PI / 5) * k - Math.PI / 2;
+            const rStar = k % 2 === 0 ? 9.5 : 4.2;
+            const sxp = px + Math.cos(ang) * rStar, syp = py + Math.sin(ang) * rStar;
+            if (k === 0) ctx.moveTo(sxp, syp); else ctx.lineTo(sxp, syp);
+          }
+          ctx.closePath();
+          ctx.fillStyle = seriesColor(simPoint.cluster); ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = css("--ink"); ctx.stroke();
+          ctx.font = "700 11.5px Instrument Sans, system-ui, sans-serif";
+          ctx.textAlign = "left"; ctx.fillStyle = css("--ink");
+          ctx.fillText("★ Your Scenario", px + 13, py + 4);
+          ctx.restore();
+        }
+      }
+      mapRedraw = drawMap;
+      canvas.onmousemove = (e) => {
+        const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+        let hit = null, bd = 24 * 24;
+        for (const p of pts) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; hit = p.s; } }
+        if (!hit) return hideTip();
+        const cid = hit[mapOpts.algo] ?? hit.cluster;
+        showTip(`<div class="t">${esc(hit.scenario_id)} · ${esc(hit.department)}</div>
+          <div class="row"><span>Term</span><b>${esc(hit.term)}</b></div>
+          <div class="row"><span>Group</span><b>${cid >= 0 ? "C" + cid : "Unclustered"}</b></div>
+          <div style="opacity:.8;margin-bottom:2px">${esc(hit.cluster_archetype)}</div>
+          <div class="row"><span>True type</span><b>${esc(hit.reference_regime ?? "–")}</b></div>
+          <div class="row"><span>Conflict index</span><b>${f3(hit.scheduling_conflict_index)}</b></div>
+          <div class="row"><span>PC1 / PC2</span><b>${hit.PC1.toFixed(2)} / ${hit.PC2.toFixed(2)}</b></div>`, e);
+      };
+      canvas.onmouseleave = hideTip;
+      document.querySelectorAll("#p2-content .seg button[data-mode]").forEach(b => b.onclick = () => {
+        mapOpts.mode = b.dataset.mode; mapOpts.focus = null;
+        document.querySelectorAll("#p2-content .seg button[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b));
+        renderLegend(); drawMap();
+      });
+      document.querySelectorAll("#algo-seg button").forEach(b => b.onclick = () => {
+        mapOpts.algo = b.dataset.algo; mapOpts.focus = null;
+        document.querySelectorAll("#algo-seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+        renderLegend(); drawMap();
+      });
+      document.querySelectorAll("#axes-seg button").forEach(b => b.onclick = () => {
+        const [xA, yA] = b.dataset.axes.split(",");
+        mapOpts.xAxis = xA; mapOpts.yAxis = yA;
+        document.querySelectorAll("#axes-seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+        drawMap();
+      });
+      deptSel.onchange = drawMap;
+      document.getElementById("reset").onclick = () => { deptSel.value = "ALL"; mapOpts.focus = null; renderLegend(); drawMap(); };
+      renderLegend(); drawMap();
+      redrawers.push(() => { renderLegend(); drawMap(); });
+    }
+
+    function renderClusteringStage() {
+      const { S, prof, macro, ct, sweep } = state;
+      const K = S.n_components_selected;
+      const profById = Object.fromEntries(prof.map(p => [p.cluster, p]));
+
+      document.getElementById("arch-sub").innerHTML =
+        `<b>${S.optimal_k}</b> archetypes, chosen by <i>${esc(S.cluster_selection_rule)}</i>. They sit inside <b>${S.macro_k}</b> macro-regimes. Driver bars show mean z-scores: right of centre is above the average scenario.`;
+      const drawMacro = () => document.getElementById("macro-cards").innerHTML = macro.map(m => `
+        <div class="card" style="border-top:3px solid ${seriesColor(m.macro_regime === 0 ? 0 : 4)}">
+          <div class="eyebrow" style="color:var(--ink-2)">Macro-regime M${m.macro_regime}</div>
+          <h3 style="font-size:20px;margin:4px 0 6px;">${esc(m.name)}</h3>
+          <div class="muted" style="font-size:13px;">${m.scenario_count} scenarios (${m.share_pct}%) · archetypes ${esc(m.archetypes)} · mean conflict <b class="num">${f3(m.mean_scheduling_conflict_index)}</b></div>
+        </div>`).join("");
+      const drivers = [["Course coupling", "course_coupling_z"], ["Lab & room", "lab_room_z"], ["Faculty scarcity", "faculty_scarcity_z"], ["Scale & lectures", "scale_lecture_z"]];
+      const drawArch = () => document.getElementById("arch-grid").innerHTML = prof.map(p => {
+        const c = seriesColor(p.cluster);
+        const bars = drivers.map(([n, k]) => { const v = p[k], w = Math.min(50, Math.abs(v) / 1.6 * 50);
+          const col = v >= 0 ? css("--div-pos") : css("--div-neg");
+          return `<div class="drv"><span>${n}</span><div class="bar"><i style="background:${col};${v >= 0 ? `left:50%` : `right:50%`};width:${w}%"></i></div><b class="num" style="text-align:right">${v >= 0 ? "+" : ""}${v.toFixed(2)}</b></div>`; }).join("");
+        return `<article class="arch" style="--c:${c}">
+          <div class="arch-top"><div><div class="eyebrow" style="color:var(--ink-2);display:flex;gap:6px;align-items:center">${shapeSVG(p.cluster, c, 12)} C${p.cluster}</div><h3>${esc(p.archetype)}</h3></div>
+            <span class="chip">M${p.macro_regime}</span></div>
+          <div class="stats">
+            <div><b>${p.scenario_count}</b><span>scenarios</span></div>
+            <div><b class="num">${f3(p.mean_scheduling_conflict_index)}</b><span>mean conflict</span></div>
+            <div><b>${p.regime_purity != null && p.regime_purity !== "" ? pct(p.regime_purity, 0) : "–"}</b><span>one true type</span></div>
+          </div>
+          <div class="drivers">${bars}</div>
+          <div class="muted" style="font-size:12.5px;">Top departments: <b style="color:var(--ink)">${esc(p.top_departments)}</b></div>
+          <div class="strategy"><b>Solver strategy</b>${esc(p.recommended_strategy)}</div>
+        </article>`; }).join("");
+      drawMacro(); drawArch(); redrawers.push(drawMacro, drawArch);
+
+      if (ct.length) {
+        const types = Object.keys(ct[0]).filter(k => k !== "cluster");
+        document.getElementById("heat-sub").innerHTML = `Share of each archetype's scenarios by true type. ARI = <b>${S.regime_ari.toFixed(3)}</b> vs. <b>${S.department_ari.toFixed(3)}</b> against department.`;
+        const drawHeat = () => document.getElementById("heat").innerHTML =
+          `<thead><tr><th>Archetype</th>${types.map(t => `<th style="text-align:center;white-space:normal;min-width:92px">${esc(t)}</th>`).join("")}</tr></thead><tbody>` +
+          ct.map(row => { const tot = types.reduce((a, t) => a + row[t], 0);
+            return `<tr><td>${shapeSVG(row.cluster, seriesColor(row.cluster), 11)} C${row.cluster} · ${esc(profById[row.cluster]?.archetype ?? "")}</td>` +
+              types.map(t => { const v = row[t] / tot; return `<td class="h" style="background:${seqColor(v)};color:${v > 0.5 ? css("--surface") : css("--ink")}">${Math.round(100 * v)}%<div style="font-weight:400;font-size:11px;opacity:.8">${row[t]}</div></td>`; }).join("") + `</tr>`; }).join("") + `</tbody>`;
+        drawHeat(); redrawers.push(drawHeat);
+      }
+      if (sweep.length && sweep[0].ari_vs_regime !== undefined) lineChart(document.getElementById("chart-ari"), {
+        xs: sweep.map(r => r.k), yMin: 0, yMax: 1, yLabel: "ARI", xLabel: "number of clusters k",
+        bands: [{ x: S.optimal_k, label: "chosen" }],
+        series: [
+          { name: "vs. true scenario type", color: () => css("--s1"), values: sweep.map(r => r.ari_vs_regime) },
+          { name: "vs. department", color: () => css("--s5"), values: sweep.map(r => r.ari_vs_department) },
+          { name: "bootstrap stability", color: () => css("--s2"), values: sweep.map(r => r.bootstrap_stability) },
+        ],
+      });
+      const checks = [
+        ["PCA space vs. full 30-D clustering", S.pca_vs_full_ari, "Reducing to " + K + " components barely changes the clusters"],
+        ["Bootstrap stability", S.bootstrap_stability_ari, "Refit on 80% subsamples; ≥ 0.80 required"],
+        ["K-Means vs. Ward hierarchical", S.kmeans_vs_ward_ari, "A different algorithm finds similar groups"],
+        ["K-Means vs. Gaussian mixture", S.kmeans_vs_gmm_ari, "A probabilistic model agrees too"],
+        ["Archetypes nested in macro-regimes", S.nesting_purity, "Share of scenarios inside their archetype's regime"],
+        ["Silhouette (archetypes)", S.silhouette_kmeans, "Moderate: regimes overlap, as real scheduling data does"],
+      ];
+      document.getElementById("checks").innerHTML = checks.map(([n, v, d]) =>
+        `<div class="check"><b>${n}</b><div class="val num">${v == null ? "–" : v.toFixed(2)}</div><span>${d}</span><div class="meter"><i style="width:${Math.max(0, Math.min(1, v ?? 0)) * 100}%"></i></div></div>`).join("");
+
+      const titles = ["Scree plot & parallel analysis", "Loadings & biplot", "Conflict-signal preservation", "Choosing the number of clusters",
+                      "Scenario map", "Archetype fingerprints", "Archetypes vs. true scenario types"];
+      const normFig = (p) => {
+        const s = String(p).replace(/\\/g, "/");
+        const idx = s.indexOf("outputs/figures/");
+        return idx >= 0 ? s.slice(idx) : s.replace(/^\/+/, "");
+      };
+      document.getElementById("figs").innerHTML = (S.figures || []).map((p, i) => {
+        const fp = normFig(p);
+        return `<button class="fig" data-src="/${esc(fp)}?t=${Date.now()}"><img loading="lazy" src="/${esc(fp)}?t=${Date.now()}" alt="${esc(titles[i] || fp)}"/><div><span>${String(i + 1).padStart(2, "0")}</span>${esc(titles[i] || fp)}</div></button>`;
+      }).join("");
+      const lb = document.getElementById("lightbox");
+      document.querySelectorAll(".fig").forEach(b => b.onclick = () => { lb.querySelector("img").src = b.dataset.src; lb.style.display = "flex"; });
+      lb.onclick = () => { lb.style.display = "none"; };
+      addEventListener("keydown", (e) => { if (e.key === "Escape") lb.style.display = "none"; });
+    }
+
+    function resetWorkspace() {
+      redrawers.length = 0;
+      simPoint = null;
+      state = { stage: 0, S: null, scen: [], prof: [], sig: [], pcs: [], macro: [], ct: [], sweep: [], targ: [] };
+      document.getElementById("compile-preview").classList.add("hidden-stage");
+      document.getElementById("reduce-sub").textContent = "";
+      document.getElementById("arch-sub").textContent = "";
+      document.getElementById("sim-arch").textContent = "Run Step 3 (or ▶ Run All Steps) first, then move any slider…";
+      document.getElementById("sim-risk").textContent = "Waiting";
+      document.getElementById("sim-conflict").textContent = "–";
+      document.getElementById("sim-coords").textContent = "–";
+      document.getElementById("sim-strategy").textContent = "";
+      document.getElementById("lab-status").innerHTML = "Workspace cleared — click <b>1. Compile Constraints</b> or <b>▶ Run All Steps</b> to start.";
+      setStepUI(0);
+      renderKPIs(null);
+      renderHeroTimetable();
+    }
+
+    function setBusy(busy, msg) {
+      ["btn-step1", "btn-step2", "btn-step3", "run-pipeline-btn", "inline-pca-btn", "inline-map-btn", "inline-cluster-btn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
+      if (msg) document.getElementById("lab-status").textContent = msg;
+    }
+
+    async function runStep1() {
+      setBusy(true, "Step 1: Compiling 30 Course, Faculty & Room constraints across 10 departments…");
+      try {
+        const res = await fetch("/api/step/compile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            n_scenarios: Number(document.getElementById("lab-scenarios").value),
+            seed: Number(document.getElementById("lab-seed").value),
+          }),
+        }).then(r => r.json());
+        if (res.error) throw new Error(res.error);
+        document.getElementById("obj1").textContent = `${res.n_features} constraint features for ${res.n_scenarios} scenarios across ${res.n_departments} departments.`;
+        document.getElementById("compile-summary-line").textContent =
+          `Compiled ${res.n_scenarios} scenarios × ${res.n_features} features (Course: ${res.domains.Course}, Faculty: ${res.domains.Faculty}, Room: ${res.domains.Room}). Sample rows:`;
+        const cols = Object.keys(res.preview[0] || {});
+        document.getElementById("compile-table").innerHTML =
+          `<thead><tr>${cols.map(c => `<th>${esc(c.replaceAll("_", " "))}</th>`).join("")}</tr></thead><tbody>` +
+          res.preview.map(row => `<tr>${cols.map(c => `<td>${typeof row[c] === "number" ? (Number.isInteger(row[c]) ? row[c] : row[c].toFixed(3)) : esc(row[c])}</td>`).join("")}</tr>`).join("") +
+          `</tbody>`;
+        document.getElementById("compile-preview").classList.remove("hidden-stage");
+        setStepUI(Math.max(state.stage, 1));
+        document.getElementById("lab-status").textContent = `Step 1 complete — compiled ${res.n_scenarios} scenarios across ${res.n_departments} departments. Now click Step 2: Apply PCA.`;
+      } catch (err) {
+        document.getElementById("lab-status").textContent = `Error: ${err.message}`;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function runStep2() {
+      if (state.stage < 1) await runStep1();
+      setBusy(true, "Step 2: Fitting StandardScaler + PCA + 5-fold CV conflict-signal checks…");
+      try {
+        const res = await fetch("/api/step/pca", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            n_components: document.getElementById("lab-components").value,
+            seed: Number(document.getElementById("lab-seed").value),
+          }),
+        }).then(r => r.json());
+        if (res.error) throw new Error(res.error);
+        redrawers.length = 0;
+        state.S = res.summary;
+        state.scen = res.scenarios;
+        state.sig = res.signal;
+        state.pcs = res.pc_conflict;
+        state.targ = res.target_retention;
+        document.getElementById("obj2").textContent = `${state.S.n_input_features} → ${state.S.n_components_selected} components, keeping ${pct(state.S.signal_retention_ratio_linear)} of the linear conflict signal.`;
+        setStepUI(2);
+        renderKPIs(state.S);
+        renderHeroTimetable();
+        renderPCAStage();
+        renderScenarioMap();
+        document.getElementById("lab-status").textContent = `Step 2 complete — reduced 30 features → ${state.S.n_components_selected} PCs (${pct(state.S.signal_retention_ratio_linear)} linear conflict retention). Now click Step 3: Cluster Scenarios.`;
+      } catch (err) {
+        document.getElementById("lab-status").textContent = `Error: ${err.message}`;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function loadOutputsIntoState(summary) {
+      const B = "/outputs/";
+      const [scT, prT, sgT, pcT, mrT, ctT, kwT, trT] = await Promise.all([
+        getText(B + "pca_reduced_scenarios.csv"), getText(B + "cluster_profiles.csv"), getText(B + "conflict_signal_preservation.csv"),
+        getText(B + "pc_conflict_correlation.csv"), getText(B + "macro_regimes.csv"), getText(B + "archetype_vs_regime_crosstab.csv"),
+        getText(B + "clustering_k_sweep.csv"), getText(B + "conflict_target_retention.csv"),
+      ]);
+      redrawers.length = 0;
+      state.S = summary;
+      state.scen = scT ? parseCSV(scT) : [];
+      state.prof = prT ? parseCSV(prT) : [];
+      state.sig = sgT ? parseCSV(sgT) : [];
+      state.pcs = pcT ? parseCSV(pcT) : [];
+      state.macro = mrT ? parseCSV(mrT) : [];
+      state.ct = ctT ? parseCSV(ctT) : [];
+      state.sweep = kwT ? parseCSV(kwT) : [];
+      state.targ = trT ? parseCSV(trT) : [];
+
+      document.getElementById("obj1").textContent = `${state.S.n_input_features} constraint features for ${state.S.n_scenarios} scenarios across ${state.S.n_departments ?? "several"} departments.`;
+      document.getElementById("obj2").textContent = `${state.S.n_input_features} → ${state.S.n_components_selected} components, keeping ${pct(state.S.signal_retention_ratio_linear)} of the linear conflict signal.`;
+      document.getElementById("obj3").textContent = `${state.S.optimal_k} archetypes nested in ${state.S.macro_k} macro-regimes, checked against the true scenario types.`;
+      setStepUI(3);
+      renderKPIs(state.S);
+      renderHeroTimetable();
+      renderPCAStage();
+      renderScenarioMap();
+      renderClusteringStage();
+    }
+
+    async function runStep3() {
+      if (state.stage < 2) await runStep2();
+      setBusy(true, "Step 3: Running K-Means / Ward / GMM clustering & rendering all 7 figures…");
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/api/step/cluster", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            n_components: document.getElementById("lab-components").value,
+            n_clusters: document.getElementById("lab-clusters").value,
+            seed: Number(document.getElementById("lab-seed").value),
+          }),
+        }).then(r => r.json());
+        if (res.error) throw new Error(res.error);
+
+        await loadOutputsIntoState(res.summary);
+        const defs = await fetch("/api/defaults", { cache: "no-store" }).then(r => r.json());
+        buildSliders(defs);
+        await runSimulation();
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
+        document.getElementById("lab-status").textContent =
+          `All 3 steps complete in ${sec}s — PCA kept ${state.S.n_components_selected} PCs, discovered ${state.S.optimal_k} archetypes (ARI ${state.S.pca_vs_full_ari} vs full 30-D).`;
+      } catch (err) {
+        document.getElementById("lab-status").textContent = `Error: ${err.message}`;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ---------- Simulator Wiring ----------
+    const SLIDER_SPECS = [
+      ["num_courses", "Courses in term", 18, 85, 1],
+      ["lab_session_ratio", "Lab session ratio", 0.05, 0.95, 0.02],
+      ["specialized_lab_dependency", "Specialized lab need", 0.05, 0.95, 0.02],
+      ["elective_overlap_density", "Elective overlap", 0.05, 0.95, 0.02],
+      ["cross_dept_enrollment_rate", "Cross-dept enrollment", 0.05, 0.95, 0.02],
+      ["faculty_availability_scarcity", "Faculty scarcity", 0.05, 0.95, 0.02],
+      ["room_utilization_pressure", "Room pressure", 0.10, 0.95, 0.02],
+      ["large_hall_bottleneck_ratio", "Large hall bottleneck", 0.05, 0.95, 0.02],
+    ];
+    const PRESETS = {
+      lab: { num_courses: 42, lab_session_ratio: 0.88, specialized_lab_dependency: 0.90, elective_overlap_density: 0.30, cross_dept_enrollment_rate: 0.25, faculty_availability_scarcity: 0.62, room_utilization_pressure: 0.86, large_hall_bottleneck_ratio: 0.45 },
+      elective: { num_courses: 52, lab_session_ratio: 0.18, specialized_lab_dependency: 0.16, elective_overlap_density: 0.86, cross_dept_enrollment_rate: 0.84, faculty_availability_scarcity: 0.56, room_utilization_pressure: 0.64, large_hall_bottleneck_ratio: 0.55 },
+      faculty: { num_courses: 46, lab_session_ratio: 0.44, specialized_lab_dependency: 0.48, elective_overlap_density: 0.58, cross_dept_enrollment_rate: 0.52, faculty_availability_scarcity: 0.90, room_utilization_pressure: 0.72, large_hall_bottleneck_ratio: 0.52 },
+      lecture: { num_courses: 68, lab_session_ratio: 0.14, specialized_lab_dependency: 0.15, elective_overlap_density: 0.64, cross_dept_enrollment_rate: 0.58, faculty_availability_scarcity: 0.70, room_utilization_pressure: 0.88, large_hall_bottleneck_ratio: 0.86 },
+      balanced: { num_courses: 36, lab_session_ratio: 0.42, specialized_lab_dependency: 0.38, elective_overlap_density: 0.36, cross_dept_enrollment_rate: 0.32, faculty_availability_scarcity: 0.40, room_utilization_pressure: 0.48, large_hall_bottleneck_ratio: 0.36 },
+    };
+
+    let simValues = {};
+    let simTimer = null;
+
+    async function runSimulation() {
+      if (state.stage < 3) return;
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ features: simValues }),
+      }).then(r => r.json());
+      if (res.error) return;
+      simPoint = res;
+      document.getElementById("sim-arch").textContent = `C${res.cluster} · ${res.archetype}`;
+      document.getElementById("sim-risk").textContent = `${res.risk_tier} Risk`;
+      document.getElementById("sim-conflict").textContent = res.predicted_conflict_index == null ? "–" : res.predicted_conflict_index.toFixed(3);
+      document.getElementById("sim-coords").textContent = `PC1 ${(res.pc_coordinates.PC1 ?? 0).toFixed(2)}, PC2 ${(res.pc_coordinates.PC2 ?? 0).toFixed(2)}`;
+      document.getElementById("sim-strategy").innerHTML = `<b>Recommended solver strategy:</b> ${esc(res.recommended_strategy)}`;
+      document.getElementById("sim-result").style.borderLeftColor = seriesColor(res.cluster);
+      mapRedraw();
+    }
+
+    function buildSliders(defaults) {
+      const grid = document.getElementById("sim-sliders");
+      simValues = {};
+      SLIDER_SPECS.forEach(([k]) => { simValues[k] = defaults.means?.[k] ?? 0.5; });
+      grid.innerHTML = SLIDER_SPECS.map(([k, label, mn, mx, step]) => `
+        <div class="sl-item">
+          <label for="sl-${k}">${label} <span id="val-${k}">${Number(simValues[k]).toFixed(step < 1 ? 2 : 0)}</span></label>
+          <input id="sl-${k}" type="range" min="${mn}" max="${mx}" step="${step}" value="${simValues[k]}" />
+        </div>
+      `).join("");
+      SLIDER_SPECS.forEach(([k, , , , step]) => {
+        const inp = document.getElementById("sl-" + k);
+        inp.addEventListener("input", async () => {
+          simValues[k] = Number(inp.value);
+          document.getElementById("val-" + k).textContent = simValues[k].toFixed(step < 1 ? 2 : 0);
+          document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+          if (state.stage < 3) await runStep3();
+          clearTimeout(simTimer);
+          simTimer = setTimeout(runSimulation, 90);
+        });
+      });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.onclick = async () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        if (state.stage < 3) await runStep3();
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b === btn));
+        SLIDER_SPECS.forEach(([k, , , , step]) => {
+          if (p[k] !== undefined) {
+            simValues[k] = p[k];
+            const inp = document.getElementById("sl-" + k);
+            if (inp) inp.value = p[k];
+            const valEl = document.getElementById("val-" + k);
+            if (valEl) valEl.textContent = p[k].toFixed(step < 1 ? 2 : 0);
+          }
+        });
+        runSimulation();
+      };
+    });
+
+    document.getElementById("btn-step1").onclick = runStep1;
+    document.getElementById("btn-step2").onclick = runStep2;
+    document.getElementById("btn-step3").onclick = runStep3;
+    document.getElementById("inline-pca-btn").onclick = runStep2;
+    document.getElementById("inline-map-btn").onclick = runStep2;
+    document.getElementById("inline-cluster-btn").onclick = runStep3;
+    document.getElementById("run-pipeline-btn").onclick = runStep3;
+    document.getElementById("reset-pipeline-btn").onclick = resetWorkspace;
+    new ResizeObserver(() => mapRedraw()).observe(document.getElementById("map"));
+
+    async function loadExistingOnStartup() {
+      try {
+        const res = await fetch("/outputs/pipeline_summary.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("No cached outputs");
+        const summary = await res.json();
+        await loadOutputsIntoState(summary);
+        const defs = await fetch("/api/defaults", { cache: "no-store" }).then(r => r.ok ? r.json() : { means: {} });
+        buildSliders(defs);
+        await runSimulation();
+        document.getElementById("lab-status").innerHTML =
+          `Showing computed results (${summary.n_components_selected} PCs, ${summary.optimal_k} archetypes). Use any step button, algorithm toggle, or slider above to recompute live, or click <b>↺ Reset / Clear Graphs</b> for a step-by-step demo.`;
+      } catch {
+        buildSliders({ means: { num_courses: 42, lab_session_ratio: 0.45, specialized_lab_dependency: 0.45, elective_overlap_density: 0.45, cross_dept_enrollment_rate: 0.45, faculty_availability_scarcity: 0.50, room_utilization_pressure: 0.55, large_hall_bottleneck_ratio: 0.45 } });
+        resetWorkspace();
+      }
+    }
+    loadExistingOnStartup();
+  })();
+  </script>
+</body>
+</html>
