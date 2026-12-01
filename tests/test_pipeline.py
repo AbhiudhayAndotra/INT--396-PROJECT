@@ -130,6 +130,22 @@ class TestTimetablePCAPipeline(unittest.TestCase):
             json.loads((tmp / "outputs" / "pipeline_summary.json").read_text(encoding="utf-8"),
                        parse_constant=lambda c: self.fail(f"non-JSON constant {c}"))
 
+    def test_real_ectt_dataset_pipeline(self) -> None:
+        real_csv = Path("data/timetable_constraints.csv")
+        if not real_csv.exists():
+            self.skipTest("Real extracted CSV not present")
+        import pandas as pd
+        df_real = pd.read_csv(real_csv)
+        self.assertGreaterEqual(len(df_real), 400)
+        self.assertTrue(df_real["scenario_id"].astype(str).str.startswith("REAL-").all())
+        self.assertFalse(df_real[ALL_CONSTRAINT_FEATURES + CONFLICT_TARGETS].isna().any().any())
+        p = run_pca_pipeline(df_real, ALL_CONSTRAINT_FEATURES)
+        self.assertLess(p.n_components_selected, len(ALL_CONSTRAINT_FEATURES))
+        self.assertGreater(p.signal_retention_ratio_linear, 0.85)
+        c = run_clustering_pipeline(df_real, p.reduced_scores, p.scaled_matrix, ALL_CONSTRAINT_FEATURES)
+        self.assertGreaterEqual(c.optimal_k, 3)
+        self.assertGreaterEqual(c.bootstrap_stability_ari, 0.80)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -183,14 +183,22 @@ def _build_markdown_report(
             "- **Scenario type is tied to department** in the generator (about 65% of scenarios take their "
             "department's typical type), so ARI against scenario type and against department are not independent.",
         ]
+    else:
+        L += [
+            "- **Real university benchmarks (`.ectt`).** The 490 scenarios are extracted from 61 real university "
+            "timetabling files across ITC-2007 (Udine), UniUD, FAU Erlangen, DDS-2008 (Bari), EasyAcademy, and UUMCAS. "
+            "Conflict outcomes are measured via a deterministic greedy MRV/DSATUR placement pass rather than an "
+            "exhaustive MILP optimal solver.",
+            "- **Unbalanced institution sizes.** Erlangen contains nearly 2,000 curricula whereas smaller benchmarks "
+            "contain dozens; we cap each suite at 80 curricula for balanced multi-institutional representation.",
+        ]
     L += [
-        "- **PCA is linear.** The nonlinear model's retention stays at or above 100%, which suggests little "
-        "nonlinear conflict structure is lost, but kernel PCA or UMAP were not tested.",
-        "- **Moderate silhouette (~0.3–0.4).** Scheduling regimes overlap; archetypes should be read as "
-        "regions of a continuum, not sharply separated types.",
-        "- **Future work:** extract the same 30 features from real university instances (for example "
-        "International Timetabling Competition 2019) and replace the formula-based conflict index with "
-        "violations measured by actually running a solver.",
+        "- **PCA is linear.** Comparing linear Ridge against Random Forest retention verifies how much nonlinear "
+        "conflict structure is retained, though Kernel PCA or UMAP could also be explored.",
+        "- **Moderate silhouette (~0.3–0.4).** Real institutional regimes overlap continuously; archetypes should "
+        "be read as dense regions of a continuum rather than disjoint classes.",
+        "- **Future work:** benchmark MILP and simulated annealing optimality gaps directly across each discovered "
+        "archetype to automate solver selection.",
         "",
         "## Figures",
     ]
@@ -215,6 +223,7 @@ def run_end_to_end(
     n_components: int | None = None,
     n_clusters: int | None = None,
     skip_plots: bool = False,
+    use_synthetic: bool = False,
 ) -> Dict[str, object]:
     """Execute the full compilation -> PCA -> clustering -> reporting pipeline."""
     out_dir = Path(output_dir)
@@ -225,8 +234,11 @@ def run_end_to_end(
         n_scenarios=n_scenarios,
         random_state=random_state,
         save_generated_path=data_out_path if input_path is None else None,
+        use_synthetic=use_synthetic,
     )
     df = df.reset_index(drop=True)
+    is_real = "scenario_id" in df.columns and df["scenario_id"].astype(str).str.startswith("REAL-").all()
+    is_synthetic = not bool(is_real)
 
     pca_res = run_pca_pipeline(
         df=df,
@@ -275,7 +287,7 @@ def run_end_to_end(
         plot_paths = generate_all_plots(df, pca_res, clust_res, out_dir / "figures")
 
     _build_markdown_report(df, feature_cols, pca_res, clust_res, top_loadings, out_dir / "report.md",
-                           is_synthetic=input_path is None)
+                           is_synthetic=is_synthetic)
 
     cum_var = float(pca_res.variance_summary.loc[pca_res.n_components_selected - 1, "cumulative_variance_ratio"])
     summary: Dict[str, object] = {
@@ -318,7 +330,7 @@ def run_end_to_end(
         "department_ari": clust_res.department_ari,
         "department_nmi": clust_res.department_nmi,
         "best_regime_k": clust_res.best_regime_k,
-        "is_synthetic": input_path is None,
+        "is_synthetic": is_synthetic,
         "figures": [Path(p).as_posix() for p in plot_paths],
     }
     summary = {k: _clean(v) for k, v in summary.items()}
@@ -328,7 +340,7 @@ def run_end_to_end(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="PCA-Based Simplification of Multi-Disciplinary Timetable Constraint Data")
-    parser.add_argument("--n-scenarios", type=int, default=250, help="Number of synthetic scenarios to compile")
+    parser.add_argument("--n-scenarios", type=int, default=250, help="Number of synthetic scenarios if --synthetic is used")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--input", type=str, default=None, help="Optional path to an external CSV constraint dataset")
     parser.add_argument("--output-dir", type=str, default="outputs", help="Directory for reports, CSVs, and figures")
@@ -337,6 +349,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--n-components", type=int, default=None, help="Force a number of principal components")
     parser.add_argument("--n-clusters", type=int, default=None, help="Force the archetype cluster count k")
     parser.add_argument("--skip-plots", action="store_true", help="Skip generating PNG figures")
+    parser.add_argument("--synthetic", action="store_true", help="Use synthetic generator instead of real .ectt benchmarks")
     return parser.parse_args()
 
 
@@ -352,5 +365,6 @@ if __name__ == "__main__":
         n_components=args.n_components,
         n_clusters=args.n_clusters,
         skip_plots=args.skip_plots,
+        use_synthetic=args.synthetic,
     )
     print(json.dumps({k: v for k, v in result.items() if k != "figures"}, indent=2))

@@ -1,3 +1,3 @@
 macro_regime,name,scenario_count,share_pct,archetypes,lab_room_z,course_coupling_z,mean_scheduling_conflict_index
-0,Lab & Infrastructure-Led,146,58.4,"C1, C2",0.611,-0.6909,0.6451
-1,Coupling & Enrollment-Led,104,41.6,"C0, C3",-0.8578,0.97,0.7023
+0,Coupling & Enrollment-Led,103,21.0,C3,-0.2614,0.4641,0.2841
+1,Lab & Infrastructure-Led,387,79.0,"C0, C1, C2, C4, C5",0.0696,-0.1235,0.111

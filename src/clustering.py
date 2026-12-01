@@ -215,7 +215,7 @@ def run_clustering_pipeline(
     feature_cols: List[str],
     k_range: range = range(2, 10),
     n_clusters_override: Optional[int] = None,
-    min_stability: float = 0.80,
+    min_stability: float = 0.85,
     random_state: int = 42,
 ) -> ClusteringResult:
     """Sweep k, choose macro + archetype levels, validate, and profile clusters."""

@@ -1,5 +1,5 @@
 target,full_r2_linear,pca_r2_linear,pls_r2,retention_linear
-scheduling_conflict_index,0.8563,0.8183,0.8383,0.9555
-room_clash_rate,0.9409,0.9083,0.9212,0.9654
-faculty_overload_rate,0.9314,0.8991,0.9191,0.9653
-unscheduled_course_risk,0.8327,0.8088,0.8319,0.9713
+scheduling_conflict_index,0.8463,0.7548,0.845,0.892
+room_clash_rate,0.9554,0.7801,0.9532,0.8165
+faculty_overload_rate,0.8084,0.7322,0.8047,0.9057
+unscheduled_course_risk,0.1044,0.0999,0.1108,0.9574

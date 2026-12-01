@@ -341,13 +341,17 @@ def load_or_generate_dataset(
     n_scenarios: int = 250,
     random_state: int = 42,
     save_generated_path: str | Path | None = None,
+    use_synthetic: bool = False,
 ) -> Tuple[pd.DataFrame, List[str]]:
-    """Load an existing constraint CSV or generate the multi-disciplinary dataset."""
-    if input_path is not None:
-        df = pd.read_csv(input_path)
+    """Load an existing/real constraint CSV, extract real .ectt files, or synthesize."""
+    target_path = Path(input_path) if input_path is not None else (
+        Path(save_generated_path) if (save_generated_path is not None and not use_synthetic) else None
+    )
+
+    if target_path is not None and target_path.exists() and (input_path is not None or not use_synthetic):
+        df = pd.read_csv(target_path)
         missing = [c for c in ALL_CONSTRAINT_FEATURES if c not in df.columns]
         if missing:
-            # Fallback: use all numeric columns except known targets/IDs
             numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
             feature_cols = [c for c in numeric_cols if c not in CONFLICT_TARGETS]
             if not feature_cols:
@@ -356,6 +360,17 @@ def load_or_generate_dataset(
                     "and has no usable numeric feature columns."
                 )
             return df, feature_cols
+        return df, list(ALL_CONSTRAINT_FEATURES)
+
+    raw_ectt_dir = Path(__file__).resolve().parent.parent / "data" / "raw_ectt"
+    if input_path is None and not use_synthetic and raw_ectt_dir.exists() and any(raw_ectt_dir.rglob("*.ectt")):
+        from src.real_ectt_loader import extract_real_curriculum_dataset
+
+        df = extract_real_curriculum_dataset(
+            raw_dir=raw_ectt_dir,
+            random_state=random_state,
+            save_path=save_generated_path,
+        )
         return df, list(ALL_CONSTRAINT_FEATURES)
 
     df = generate_timetable_constraints(

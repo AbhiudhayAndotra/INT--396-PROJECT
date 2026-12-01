@@ -23,7 +23,7 @@
       --accent: #9A3412;
       --accent-soft: rgba(154, 52, 18, 0.09);
       --muted-fill: #E6D6C6;
-      --s1: #9A3412; --s2: #1F8F6E; --s3: #953A83; --s4: #C4931C; --s5: #4C51C7; --s6: #A780E6;
+      --s1: #9A3412; --s2: #1F8F6E; --s3: #953A83; --s4: #C4931C; --s5: #4C51C7; --s6: #A780E6; --s7: #0891B2; --s8: #65A30D;
       --seq-0: #F7EBDD; --seq-1: #EDB896; --seq-2: #C9653A; --seq-3: #9A3412; --seq-4: #4A1606;
       --div-neg: #1F8F6E; --div-mid: #EEE8E1; --div-pos: #9A3412;
       --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(196,147,28,0.18), transparent 60%),
@@ -36,7 +36,7 @@
         --page: #1A1319; --surface: #241B23; --surface-2: #2E232C; --line: #3B2F39; --line-strong: #574955;
         --ink: #F3EADF; --ink-2: #C2B1BA; --ink-3: #8F7E89;
         --accent: #E7895B; --accent-soft: rgba(231, 137, 91, 0.12); --muted-fill: #44363F;
-        --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4;
+        --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4; --s7: #22D3EE; --s8: #A3E635; --s7: #22D3EE; --s8: #A3E635;
         --seq-0: #3A2A2C; --seq-1: #7A3B22; --seq-2: #C9653A; --seq-3: #EDA57E; --seq-4: #FBE3CF;
         --div-neg: #49B18E; --div-mid: #3B2F39; --div-pos: #E7895B;
         --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(208,139,29,0.16), transparent 60%),
@@ -49,7 +49,7 @@
       --page: #1A1319; --surface: #241B23; --surface-2: #2E232C; --line: #3B2F39; --line-strong: #574955;
       --ink: #F3EADF; --ink-2: #C2B1BA; --ink-3: #8F7E89;
       --accent: #E7895B; --accent-soft: rgba(231, 137, 91, 0.12); --muted-fill: #44363F;
-      --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4;
+      --s1: #A74A04; --s2: #49B18E; --s3: #A26093; --s4: #D08B1D; --s5: #5259C8; --s6: #AD7FF4; --s7: #22D3EE; --s8: #A3E635;
       --seq-0: #3A2A2C; --seq-1: #7A3B22; --seq-2: #C9653A; --seq-3: #EDA57E; --seq-4: #FBE3CF;
       --div-neg: #49B18E; --div-mid: #3B2F39; --div-pos: #E7895B;
       --hero-grad: radial-gradient(1200px 400px at 85% -10%, rgba(208,139,29,0.16), transparent 60%),
@@ -376,22 +376,20 @@
 
         <div class="lab-form">
           <div class="lab-field">
-            <span>Scenarios</span>
-            <select id="lab-scenarios">
-              <option value="150">150 scenarios</option>
-              <option value="250" selected>250 scenarios</option>
-              <option value="400">400 scenarios</option>
+            <span>Dataset Source</span>
+            <select id="lab-dataset">
+              <option value="real" selected>Real University Benchmarks (490)</option>
+              <option value="synthetic">Synthetic Generator (250)</option>
             </select>
           </div>
           <div class="lab-field">
             <span>PCA Components</span>
             <select id="lab-components">
               <option value="auto" selected>Auto (Parallel + 1-SE)</option>
-              <option value="2">2 PCs</option>
-              <option value="3">3 PCs</option>
               <option value="4">4 PCs</option>
-              <option value="5">5 PCs</option>
-              <option value="7">7 PCs</option>
+              <option value="6">6 PCs</option>
+              <option value="9">9 PCs</option>
+              <option value="11">11 PCs</option>
             </select>
           </div>
           <div class="lab-field">
@@ -402,6 +400,8 @@
               <option value="4">4 clusters</option>
               <option value="5">5 clusters</option>
               <option value="6">6 clusters</option>
+              <option value="7">7 clusters</option>
+              <option value="8">8 clusters</option>
             </select>
           </div>
           <div class="lab-field">
@@ -578,10 +578,10 @@
         <h2>Limitations &amp; next steps</h2>
       </div>
       <div class="limits">
-        <div class="limit"><h3>Synthetic data</h3><p>Conflict outcomes are calculated from the input features, so high R² is partly built in. The meaningful result is the <em>relative</em> comparison: PCA vs. the full feature space vs. PLS.</p></div>
-        <div class="limit"><h3>Scenario type ↔ department</h3><p>About 65% of scenarios take their department's typical type, so the two ARI scores are not fully independent.</p></div>
-        <div class="limit"><h3>Linear reduction</h3><p>The random-forest model loses no conflict signal after reduction, which suggests little nonlinear structure is missed. Kernel PCA and UMAP were not tested.</p></div>
-        <div class="limit"><h3>Next: real instances</h3><p>Extract the same 30 features from International Timetabling Competition 2019 instances, and replace the formula-based index with violations from actually running a solver.</p></div>
+        <div class="limit"><h3>Real .ectt university data</h3><p>490 curriculum scenarios extracted from 61 real university files across ITC-2007 (Udine), UniUD, FAU Erlangen, DDS-2008 (Bari), EasyAcademy, and UUMCAS.</p></div>
+        <div class="limit"><h3>Greedy conflict evaluator</h3><p>Held-out conflict outcomes are measured by running a deterministic MRV/DSATUR constraint-placement pass on the real instances rather than an exhaustive MILP solver.</p></div>
+        <div class="limit"><h3>Linear reduction</h3><p>Comparing linear Ridge against Random Forest retention verifies how much nonlinear conflict structure survives PCA; Kernel PCA or UMAP could also be explored.</p></div>
+        <div class="limit"><h3>Next: solver-in-the-loop</h3><p>Benchmark exact MILP and simulated annealing optimality gaps across the discovered archetypes to automate per-cluster solver selection.</p></div>
       </div>
     </section>
 
@@ -622,7 +622,7 @@
     matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => redrawers.forEach(f => f()));
 
     const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
-    const seriesColor = (i) => css(`--s${(i % 6) + 1}`);
+    const seriesColor = (i) => css(`--s${(i % 8) + 1}`);
     const SHAPES = ["circle", "square", "triangle", "diamond", "tri-down", "plus"];
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pct = (x, d = 1) => x == null ? "–" : `${(100 * x).toFixed(d)}%`;
@@ -1111,7 +1111,8 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            n_scenarios: Number(document.getElementById("lab-scenarios").value),
+            dataset_mode: document.getElementById("lab-dataset").value,
+            n_scenarios: 250,
             seed: Number(document.getElementById("lab-seed").value),
           }),
         }).then(r => r.json());
@@ -1316,6 +1317,7 @@
     document.getElementById("inline-cluster-btn").onclick = runStep3;
     document.getElementById("run-pipeline-btn").onclick = runStep3;
     document.getElementById("reset-pipeline-btn").onclick = resetWorkspace;
+    document.getElementById("lab-dataset").onchange = () => { state.stage = 0; setStepUI(0); };
     new ResizeObserver(() => mapRedraw()).observe(document.getElementById("map"));
 
     async function loadExistingOnStartup() {

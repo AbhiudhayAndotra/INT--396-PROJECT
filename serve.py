@@ -55,12 +55,17 @@ def _clean_dict(d: Dict[str, Any]) -> Dict[str, Any]:
     return {k: _json_safe(v) for k, v in d.items()}
 
 
-def _step_compile(n_scenarios: int = 250, seed: int = 42) -> Dict[str, Any]:
+def _step_compile(
+    n_scenarios: int = 250,
+    seed: int = 42,
+    use_synthetic: bool = False,
+) -> Dict[str, Any]:
     """Step 1: Compile multi-disciplinary course, faculty, and room constraints."""
     df, feature_cols = load_or_generate_dataset(
         n_scenarios=n_scenarios,
         random_state=seed,
         save_generated_path=DATA_CSV,
+        use_synthetic=use_synthetic,
     )
     dept_counts = (
         df["department"].value_counts().to_dict() if "department" in df.columns else {}
@@ -275,6 +280,7 @@ def _step_cluster(
     if not skip_plots:
         plot_paths = generate_all_plots(df, pca_res, clust_res, OUT_DIR / "figures")
 
+    is_real = "scenario_id" in df.columns and df["scenario_id"].astype(str).str.startswith("REAL-").all()
     _build_markdown_report(
         df=df,
         feature_cols=feature_cols,
@@ -282,7 +288,7 @@ def _step_cluster(
         clust_res=clust_res,
         top_loadings=top_loadings,
         report_path=OUT_DIR / "report.md",
-        is_synthetic=True,
+        is_synthetic=not bool(is_real),
     )
 
     cum_var = float(
@@ -331,7 +337,7 @@ def _step_cluster(
             "department_ari": clust_res.department_ari,
             "department_nmi": clust_res.department_nmi,
             "best_regime_k": clust_res.best_regime_k,
-            "is_synthetic": True,
+            "is_synthetic": not bool(is_real),
             "figures": [p.relative_to(ROOT_DIR).as_posix() for p in plot_paths],
         }
     )
@@ -485,7 +491,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             try:
                 n_scenarios = max(80, min(800, int(payload.get("n_scenarios", 250))))
                 seed = int(payload.get("seed", 42))
-                self._send_json(_step_compile(n_scenarios=n_scenarios, seed=seed))
+                use_synthetic = payload.get("dataset_mode", "real") == "synthetic"
+                self._send_json(_step_compile(n_scenarios=n_scenarios, seed=seed, use_synthetic=use_synthetic))
             except Exception as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return
@@ -536,7 +543,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 raw_nk = payload.get("n_clusters")
                 n_clusters = int(raw_nk) if raw_nk not in (None, "", "auto") else None
                 skip_plots = bool(payload.get("skip_plots", False))
-                res = _step_compile(n_scenarios=n_scenarios, seed=seed)
+                use_synthetic = payload.get("dataset_mode", "real") == "synthetic"
+                res = _step_compile(n_scenarios=n_scenarios, seed=seed, use_synthetic=use_synthetic)
                 _ = res
                 out = _step_cluster(
                     n_components=n_components,
