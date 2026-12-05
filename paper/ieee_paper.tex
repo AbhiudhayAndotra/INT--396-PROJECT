@@ -1,257 +1,294 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
-
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithm}
-\usepackage{algpseudocode}
+\usepackage{algorithmic}
 \usepackage[final]{graphicx}
-\graphicspath{{./}{outputs/figures/}{figures/}{../outputs/figures/}}
-\setkeys{Gin}{draft=false}
+\graphicspath{{./}{outputs/figures/}{figures/}}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{url}
-\usepackage{balance}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\hbox{E}\kern-.125emX}}
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
+\setkeys{Gin}{draft=false}
 
 \title{PCA-Based Simplification of Multi-Disciplinary Timetable Constraint Data for Scheduling Scenario Clustering}
 
-\author{\IEEEauthorblockN{Abhiudhay Andotra\IEEEauthorrefmark{1}, Dr.\ Bhupinder Singh\IEEEauthorrefmark{2}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}\IEEEauthorrefmark{2}Department of Computer Science and Engineering,\\
-Lovely Professional University, Phagwara, Punjab, India\\
-\IEEEauthorrefmark{1}abhiudhayandotra@gmail.com (Reg.\ No.\ 12419388, Roll No.\ 37)}
+\author{\IEEEauthorblockN{Abhiudhay Andotra}
+\IEEEauthorblockA{Department of Computer Science and Engineering \\
+Lovely Professional University, Phagwara, Punjab, India \\
+Reg.\ No.\ 12419388, Roll No.\ 37 \\
+abhiudhayandotra@gmail.com}
+\and
+\IEEEauthorblockN{Dr.\ Bhupinder Singh}
+\IEEEauthorblockA{Department of Computer Science and Engineering \\
+Lovely Professional University, Phagwara, Punjab, India \\
+Faculty Guide and Project Supervisor}
 }
 
 \maketitle
 
 \begin{abstract}
-University course timetabling across multi-disciplinary institutions spans highly heterogeneous scheduling regimes ranging from studio- and laboratory-heavy engineering faculties to high-enrollment auditorium departments and densely coupled cross-departmental elective structures. Representing a semester scenario comprehensively requires dozens of correlated descriptors spanning course demand, faculty availability, and physical room capacity. High multicollinearity across these domains inflates pairwise Euclidean distances, obscures the dominant physical and organizational drivers of infeasibility, and degrades scenario clustering for solver configuration. This paper presents an end-to-end, leakage-free Principal Component Analysis (PCA) simplification and two-level clustering framework evaluated on 490 real-world curriculum scheduling scenarios extracted from 61 standardized Extended Timetabling (`.ectt`) benchmark files spanning 59 university semester instances across seven international suites (FAU Erlangen, ITC-2007 Udine, UniUD, DDS-2008 Bari, EasyAcademy, UUMCAS Malaysia, and ITC-Test). Thirty constraint features across Course (10), Faculty (10), and Room (10) domains are standardized and compressed via Singular Value Decomposition (SVD) while holding four empirically measured greedy-placement conflict targets (scheduling conflict index, room clash rate, faculty overload rate, and unscheduled course risk) strictly out of transformation and clustering. Dual-criterion dimensionality selection combining Horn's Parallel Analysis ($k_{\text{PA}} = 7$) and a one-standard-error conflict-signal plateau rule ($k^{*} = 9$) selects $k = 9$ orthogonal components, achieving a 70.0\% dimensionality reduction ($30 \rightarrow 9$) while retaining 84.31\% total variance, 89.20\% of full-space linear conflict predictability (5-fold CV Ridge $R^{2} = 0.7548$ vs.\ $0.8463$), 90.33\% of non-linear conflict predictability (Random Forest $R^{2} = 0.7774$ vs.\ $0.8607$), and 89.33\% of supervised Partial Least Squares efficiency ($R^{2} = 0.8450$). Two-level clustering in the PCA-9 subspace identifies two macro-regimes ($k = 2$, Silhouette $= 0.2843$) and six stable operational archetypes ($k = 6$, lowest stable GMM BIC $= 10137.99$, Silhouette $= 0.3664$, bootstrap ARI $= 0.9560$, nesting purity $= 95.31\%$), matching full 30-D K-Means clustering at ARI $= 0.9941$ ($\text{NMI} = 0.9920$) and aligning far more strongly with institutional suite structure ($\text{ARI} = 0.3926$, $\text{NMI} = 0.5691$) than individual semester labels ($\text{ARI} = 0.1710$). All components are deployed in an interactive web platform (Scenario Atlas) and verified by 11 automated unit and integration tests.
+Multi-disciplinary university course timetabling brings together structurally different scheduling environments under one roof, from laboratory-intensive engineering faculties to high-enrollment auditorium departments and densely coupled cross-listed elective tracks. Capturing a curriculum scenario in full requires dozens of constraint descriptors across courses, teaching staff, and physical rooms. Because these descriptors correlate heavily across domains, raw high-dimensional constraint tables inflate Euclidean distances, hide the underlying causes of scheduling friction, and destabilize downstream scenario grouping. This paper presents a leakage-free Principal Component Analysis (PCA) and two-level clustering framework evaluated on 490 real curriculum scheduling scenarios drawn from 61 standardized Extended Timetabling (\texttt{.ectt}) benchmark files spanning 59 university semester instances and seven international suites: DDS-2008 (Bari), EasyAcademy, FAU Erlangen, ITC-2007 (Udine), UniUD, UUMCAS (Malaysia), and ITC-Test. Each curriculum is represented by 30 constraint features (10 Course, 10 Faculty, and 10 Room), while four empirical conflict indicators obtained from a deterministic greedy Minimum Remaining Values and Degree-Saturation (MRV/DSATUR) lecture placement pass are strictly held out for validation. Combining Horn's parallel analysis ($k_{\mathrm{PA}} = 7$) with a one-standard-error conflict-signal plateau rule ($k^{*} = 9$) compresses the 30-feature matrix into 9 orthogonal components (a 70.0\% reduction), capturing 84.31\% of total variance while retaining 89.20\% of full-space linear conflict predictability (5-fold CV Ridge $R^{2} = 0.7548$ vs.\ $0.8463$), 90.33\% of nonlinear Random Forest predictability ($R^{2} = 0.7774$ vs.\ $0.8607$), and 89.33\% of supervised Partial Least Squares performance ($R^{2} = 0.8450$). Clustering within the PCA-9 subspace reveals two macro-regimes ($k = 2$, Silhouette $= 0.2843$) and six stable operational archetypes ($k = 6$, lowest stable GMM BIC $= 10137.99$, Silhouette $= 0.3664$, bootstrap ARI $= 0.9560$, macro nesting purity $= 95.31\%$) that match full 30-D K-Means clustering at an Adjusted Rand Index of 0.9941 ($\mathrm{NMI} = 0.9920$). Unsupervised archetypes align more than twice as strongly with institutional benchmark families ($\mathrm{ARI} = 0.3926$, $\mathrm{NMI} = 0.5691$) as with individual semester labels ($\mathrm{ARI} = 0.1710$), isolating distinct regimes such as FAU Erlangen (80/80 in C3) and UUMCAS Malaysia (76/80 in C5) without supervision and powering an interactive web platform verified by 11 automated tests.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Curriculum-Based Course Timetabling, Principal Component Analysis, Dimensionality Reduction, Parallel Analysis, Scenario Clustering, Constraint Simplification, Solver Strategy Selection.
+university course timetabling, principal component analysis, dimensionality reduction, parallel analysis, conflict-signal preservation, scenario clustering, partial least squares, solver strategy selection
 \end{IEEEkeywords}
 
 \section{Introduction}
-University course timetabling assigns lectures, laboratory sections, instructors, and student curricula to finite weekly time periods and physical rooms while respecting hard feasibility constraints (room capacities, single-occupancy limits, instructor unavailability, and curriculum clashes) alongside soft quality preferences~\cite{bib1,bib2}. In multi-disciplinary institutions, no single scheduling regime characterizes an entire campus: engineering and computing units face specialized laboratory scarcity and strict prerequisite chains, business and foundational science units confront large-lecture hall bottlenecks, and interdisciplinary curricula exhibit dense cross-departmental elective coupling~\cite{bib2,bib12}.
+The University Course Timetabling Problem (UCTP) is an NP-hard combinatorial scheduling challenge in which weekly course meetings, laboratory sections, and instructors are assigned to finite time slots and physical rooms while satisfying hard feasibility limits and optimizing soft quality preferences \cite{b1,b2}. In practice, central academic scheduling teams rarely face a single uniform problem. Within the same university or benchmark repository, one department operates tight specialized laboratory tracks with rigid prerequisite chains, another fills large shared lecture halls across hundreds of first-year students, and a third manages flexible cross-listed electives where shared faculty preferences create dense conflict cliques.
 
-Modern institutional timetables are characterized by dozens of coupled constraint descriptors across academic offerings, teaching staff, and room inventories. When planners or automated algorithm selectors analyze raw high-dimensional constraint tables directly, three practical obstacles emerge:
-\begin{enumerate}
-    \item \textbf{Severe Multi-Domain Collinearity:} Features such as contact hours, cohort concurrency, room utilization pressure, and evening slot overflow frequently move together, double-counting correlated structural pressure in Euclidean clustering distances and obscuring root bottlenecks.
-    \item \textbf{Planners' Cognitive Overload:} Interpreting 30 raw constraint metrics simultaneously per curriculum across dozens of departments hinders transparent capacity planning and targeted solver tuning.
-    \item \textbf{Risk of Variance-Only Compression:} Standard PCA retains leading variance directions~\cite{bib14}, yet purely variance-driven cutoffs risk discarding moderate-variance directions that nevertheless strongly mediate scheduling conflicts unless retention is explicitly checked against conflict outcomes.
-\end{enumerate}
+When practitioners attempt to characterize these heterogeneous scenarios quantitatively across course demand, faculty availability, and physical room capacity, three recurring difficulties complicate raw feature analysis. First, strong multi-domain collinearity causes variables such as weekly contact hours, cohort concurrency, room utilization pressure, and evening overflow to rise and fall together, effectively double-counting shared operational stress in Euclidean distance calculations and destabilizing cluster boundaries. Second, inspecting 30 interdependent constraint metrics simultaneously per curriculum offers limited diagnostic value to human planners seeking a concise explanation of why a particular term is prone to infeasibility. Third, conventional PCA cutoffs rely almost exclusively on variance explained or eigenvalue thresholds \cite{b10}; on real timetabling data, relying on variance alone risks truncating moderate-variance directions that nevertheless govern room clashes or faculty overload.
 
-Most timetabling literature remains solver-centric—developing integer programming cuts~\cite{bib4,bib6}, answer-set programming encodings~\cite{bib7}, MaxSAT pipelines~\cite{bib10}, or metaheuristics~\cite{bib5,bib8,bib9}—or relies on performance-driven Instance Space Analysis (ISA) that requires expensive solver run logs across all algorithm candidates prior to constructing a 2-D footprint~\cite{bib12,bib13,bib15}. By contrast, this work asks whether \emph{solver-free}, unsupervised structural compression via PCA can simplify real multi-institutional timetable constraint data by 70\% while rigorously preserving scheduling conflict predictability and yielding crisp, transferable scheduling archetypes.
+Research in educational timetabling has focused heavily on algorithmic solver design—spanning integer programming decompositions \cite{b16,b17}, answer-set programming \cite{b18}, MaxSAT encodings \cite{b19}, and specialized metaheuristics \cite{b2,b20,b21}—or on supervised Instance Space Analysis (ISA), which requires running a portfolio of candidate solvers across every instance before constructing a two-dimensional projection \cite{b9,b22,b23}. While solver-runtime footprints are informative, acquiring exhaustive multi-solver logs is costly whenever new curricula or institutional rules are introduced. A natural question therefore arises: can purely unsupervised compression of raw constraint structure simplify multi-institutional timetabling data before any expensive solver benchmark is run, while preserving conflict predictability and recovering meaningful operational scenario families?
 
-The main contributions of this study are summarized as follows:
+This paper answers that question on 490 real curriculum scenarios parsed directly from 61 standardized Extended Timetabling (\texttt{.ectt}) files across seven international benchmark suites. Our key contributions are fourfold:
 \begin{itemize}
-    \item \textbf{Real Multi-Institutional 30-Feature Benchmark Compilation:} We construct a 490-scenario constraint dataset extracted directly from 61 standardized `.ectt` curriculum timetabling instances across 59 real university semester schedules and seven international benchmark suites~\cite{bib1,bib7}, paired with four empirically measured conflict outcomes obtained from a deterministic Minimum Remaining Values (MRV/DSATUR) greedy lecture placement pass.
-    \item \textbf{Leakage-Free Dual-Criterion PCA Framework:} We combine Horn's Parallel Analysis~\cite{bib17} with a cross-validated one-standard-error (1-SE) conflict-signal plateau criterion~\cite{bib18} inside an out-of-fold pipeline that isolates conflict targets strictly from standardization, SVD, and clustering.
-    \item \textbf{Quantitative Signal Preservation Audit:} We benchmark PCA-9 against full 30-D Ridge and Random Forest regressors~\cite{bib20} and supervised Partial Least Squares (PLS)~\cite{bib19}, establishing an 89.20\%--90.33\% retention bound across targets without label supervision.
-    \item \textbf{Two-Level Scenario Archetypes and Strategy Mapping:} We discover two macro-regimes and six stable archetypes ($k = 6$, $\text{ARI} = 0.9941$ vs.\ full 30-D clustering) mapped to concrete solver configuration policies, and deploy the complete workflow in a real-time Scenario Atlas web platform backed by 11 automated verification tests.
+    \item We compile a 30-feature, three-domain (Course, Faculty, Room) structural dataset across 490 real university curricula from 59 semester instances, paired with four held-out conflict outcomes measured empirically through a deterministic greedy MRV/DSATUR lecture placement pass.
+    \item We formulate a leakage-free dimensionality-reduction pipeline in which median imputation, standardization, and SVD-based PCA are refit inside every cross-validation fold, combining Horn's parallel analysis ($k_{\mathrm{PA}} = 7$) with a one-standard-error conflict-signal plateau rule ($k^{*} = 9$) to reduce feature dimensionality by 70.0\%.
+    \item We audit conflict-signal preservation out of fold across Ridge regression, Random Forest regression, and supervised Partial Least Squares (PLS), showing that PCA-9 retains 89.20\% of linear and 90.33\% of nonlinear full-space conflict predictability without ever observing target labels.
+    \item We uncover a stable two-level clustering hierarchy—two macro-regimes and six operational archetypes ($\mathrm{ARI} = 0.9941$ against full 30-D clustering)—map each archetype to actionable solver configuration policies, and deploy the complete pipeline inside an interactive decision-support web platform (\textit{Scenario Atlas}) backed by 11 automated tests.
 \end{itemize}
 
-The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work in course timetabling benchmarks, instance characterization, and dimensionality reduction. Section~\ref{sec:dataset} details the real `.ectt` benchmark compilation and conflict measurement procedure. Section~\ref{sec:methodology} formalizes the leakage-free PCA, dual-criterion component selection, conflict preservation audit, and two-level clustering methodology. Section~\ref{sec:results} presents experimental results across PCA eigenspectra, signal retention curves, cluster selection, and external validation. Section~\ref{sec:platform} describes the Scenario Atlas interactive dashboard and software verification suite, and Section~\ref{sec:conclusion} discusses limitations and conclusions.
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related research in timetabling benchmarks, instance analysis, and cluster validation. Section~\ref{sec:dataset} describes the 490-scenario real \texttt{.ectt} benchmark corpus, the 30-feature taxonomy, and greedy placement conflict targets. Section~\ref{sec:method} formalizes the leakage-free PCA selection and two-level clustering pipeline. Section~\ref{sec:results} examines experimental findings across eigenspectra, signal retention, cluster selection, and external suite recovery. Section~\ref{sec:system} details the interactive web dashboard and test suite, followed by limitations in Section~\ref{sec:limits} and concluding remarks in Section~\ref{sec:conclusion}.
 
-\section{Related Work}
-\label{sec:related}
+\section{Related Work}\label{sec:related}
 
-\subsection{Educational Timetabling Benchmarks and Formulations}
-Ceschia et al.~\cite{bib1} provide a comprehensive taxonomy of six educational timetabling formulations, establishing standardized benchmark repositories and reproducible evaluation protocols. M\"{u}ller et al.~\cite{bib2} document the real-world ITC-2019 formulation incorporating heterogeneous room capacities, inter-building travel penalties, student sectioning, and distribution rules, highlighting the structural diversity that separates academic campuses. Gu et al.~\cite{bib3} systematically review 95 integer-programming models alongside metaheuristic approaches (reporting 98\% IP vs.\ 34\% metaheuristic usage in reviewed mathematical formulations) and identify machine-learning/optimization hybrids as a critical emerging direction. Standard Curriculum-Based Course Timetabling (CB-CTT) instances compiled under ITC-2007, UniUD, DDS-2008, EasyAcademy, FAU Erlangen, and UUMCAS form the empirical backbone for modern solver evaluation~\cite{bib1,bib7,bib16}.
+\subsection{University Course Timetabling and Structural Diversity}
+Comprehensive surveys by Ceschia et al.\ \cite{b1} and Gu et al.\ \cite{b24} document how educational timetabling formulations diverge significantly across institutions depending on curriculum coupling, room heterogeneity, and teaching regulations. At large competitions such as ITC-2019 \cite{b25}, real instances combine travel penalties, student sectioning rules, and uneven room pools, while Curriculum-Based Course Timetabling (CB-CTT) repositories such as ITC-2007, UniUD, DDS-2008, EasyAcademy, FAU Erlangen, and UUMCAS capture distinct European and Asian institutional constraints \cite{b1,b18}. Across exact solver advances—including integer-programming fix-and-optimize hybrids \cite{b16}, Dantzig--Wolfe daily pattern decomposition \cite{b17}, Answer Set Programming via \textit{teaspoon} \cite{b18}, and iterative MaxSAT refinement via UniCorT \cite{b19}—as well as late-acceptance and bi-criteria simulated annealing heuristics \cite{b20,b21}, performance consistently varies across instance families, confirming the practical value of grouping scenarios structurally before selecting solver hyperparameters.
 
-\subsection{Exact, Declarative, and Heuristic Solvers}
-Exact mathematical programming and declarative paradigms have achieved strong lower bounds and optimal assignments on classical benchmarks. Fonseca et al.~\cite{bib4} investigate integer-programming relaxations and fix-and-optimize hybrids, while Bagger et al.~\cite{bib6} formulate Dantzig--Wolfe decomposition over daily course patterns. Declarative encodings such as Answer Set Programming via \textit{teaspoon}~\cite{bib7} and iterative MaxSAT refinement in UniCorT~\cite{bib10} offer modular constraint expressiveness across institutions. Heuristic and metaheuristic engines remain widely deployed under tight wall-clock limits, including improved local search for post-enrolment timetabling~\cite{bib5}, Late Acceptance Hill-Climbing~\cite{bib8}, and bi-criteria simulated annealing incorporating robustness approximations~\cite{bib9,bib16}. Crucially, prior solver studies consistently observe that individual algorithm rankings reverse across instance families—motivating structural scenario typing prior to solver dispatch.
+\subsection{Instance Space Analysis and Feature Compression}
+Feature-based parameter tuning \cite{b26} and Instance Space Analysis (ISA) \cite{b9,b22,b23} have established that observable instance properties strongly govern algorithm behavior on CB-CTT benchmarks. Notably, De Coster et al.\ \cite{b22} combine real and synthetic CB-CTT instances within an ISA projection to visualize regions of competence across solvers. However, ISA constructs its latent coordinates using supervised solver performance matrices, tying the embedding directly to prior benchmark sweeps. Classical Principal Component Analysis offers an unsupervised alternative for decorrelating collinear descriptors \cite{b10}, yet generic stopping rules such as Kaiser's eigenvalue-greater-than-one threshold or fixed variance targets do not verify whether scheduling-risk information survives compression. By integrating Horn's parallel analysis \cite{b3} with cross-validated conflict-plateau testing \cite{b4} and supervised PLS upper bounds \cite{b5}, our approach audits conflict preservation explicitly before any solver runtime data is collected.
 
-\subsection{Instance Characterization and Dimensionality Reduction}
-Bellio et al.~\cite{bib11} demonstrate that structural instance features effectively guide automatic parameter tuning for simulated annealing on CB-CTT benchmarks. Extending Smith-Miles et al.~\cite{bib15} and Mu\~{n}oz et al.~\cite{bib13}, De Coster et al.~\cite{bib12} construct an Instance Space Analysis (ISA) projection combining real and synthetic CB-CTT instances to map algorithm performance footprints. However, ISA relies on supervised solver runtime matrices across candidate solvers before deriving low-dimensional coordinates. In contrast, our framework uses strictly unsupervised PCA~\cite{bib14} combined with Horn's Parallel Analysis~\cite{bib17} and conflict-signal plateau checks~\cite{bib18} to compress 30 raw institutional features without requiring prior multi-solver runtime sweeps, while validating cluster geometry using BIC~\cite{bib21}, Silhouette~\cite{bib24}, Ward linkage~\cite{bib25}, ARI~\cite{bib22}, and NMI~\cite{bib23}. Table~\ref{tab:related_work} summarizes key differences relative to prior art.
-
-\begin{table*}[htbp]
-\centering
-\caption{Comparative Summary of Related Work in Timetabling Benchmarks, Instance Analysis, and Compression}
-\label{tab:related_work}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{2.7cm}p{4.1cm}p{3.0cm}p{2.8cm}p{4.3cm}@{}}
-\toprule
-\textbf{Study} & \textbf{Method} & \textbf{Dataset} & \textbf{Reported Metric} & \textbf{Limitation Addressed Here} \\
-\midrule
-Ceschia et al.~\cite{bib1} & Benchmark taxonomy survey & Educational benchmarks & Bounds, runtimes & Per-benchmark only; no cross-scenario clustering \\
-M\"{u}ller et al.~\cite{bib2} & Real-world ITC-2019 modeling & ITC-2019 instances & Hard/soft penalty & Mixed constraints; no feature compression \\
-Gu et al.~\cite{bib3} & Systematic review (95 IP models) & University course/exam & 98\% IP vs.\ 34\% meta. & Survey only; no empirical feature pipeline \\
-Fonseca et al.~\cite{bib4} & Integer programming cuts & CB-CTT benchmarks & Solution cost & Solver-focused; no structural taxonomy \\
-Bagger et al.~\cite{bib6} & Dantzig--Wolfe decomposition & CB-CTT instances & Lower/upper bounds & Exact bounds only; lacks instance grouping \\
-Banbara et al.~\cite{bib7} & ASP solver (\textit{teaspoon}) & CB-CTT `.ectt` suites & Solved counts, cost & Evaluates solver; no scenario typing \\
-Akkan et al.~\cite{bib9} & Bi-criteria simulated annealing & CB-CTT benchmarks & Cost \& robustness & Single metaheuristic; ignores scenario clusters \\
-Lemos et al.~\cite{bib10} & UniCorT MaxSAT solver & University timetables & Satisfied constraints & Operational tool; no dimensionality reduction \\
-Bellio et al.~\cite{bib11} & Feature-based SA tuning & CB-CTT benchmarks & Tuned penalty & Ties features to one solver; no archetype map \\
-De Coster et al.~\cite{bib12} & Instance Space Analysis (ISA) & Real & synthetic CB-CTT & Algorithm footprints & Needs solver runtime logs to build projection \\
-Jolliffe \& Cadima~\cite{bib14} & PCA methodology review & Multi-domain & Variance explained & Uses variance rules; lacks conflict-signal check \\
-\textbf{Proposed Work} & \textbf{Dual-criterion PCA + 2-level clustering} & \textbf{490 real `.ectt` scenarios (7 suites)} & \textbf{89.2\% retention; 0.9941 ARI} & \textbf{Solver-free compression with conflict validation} \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\section{Real Benchmark Dataset and Feature Taxonomy}
-\label{sec:dataset}
-
-\subsection{Compilation from Real University `.ectt` Suites}
-Rather than relying exclusively on synthetic simulation, we ingest real Curriculum-Based Course Timetabling benchmarks maintained in the open-source Potassco \textit{teaspoon} repository~\cite{bib7}, comprising 61 `.ectt` files totaling 10.44~MB across 59 valid university semester instances belonging to seven benchmark suites (Table~\ref{tab:dataset_suites}). Each `.ectt` file defines an institutional semester graph: individual courses ($c \in \mathcal{C}$) with required weekly lectures, minimum working days, student enrollments, and double-lecture tags; curricula ($q \in \mathcal{Q}$) representing degree programs or student cohorts whose constituent courses cannot overlap; physical rooms ($r \in \mathcal{R}$) with seating capacities and building coordinates; and instructor unavailability constraints over `(day, period)` slots.
+\subsection{Cluster Selection, Stability, and External Validity}
+Choosing an appropriate cluster granularity in continuous, noisy feature spaces requires balancing geometric compactness against resampling stability. We integrate complementary internal metrics—Rousseeuw's Silhouette width \cite{b11}, the Calinski--Harabasz variance ratio \cite{b13}, Davies--Bouldin overlap \cite{b14}, and Schwarz's Gaussian Mixture Bayesian Information Criterion (BIC) \cite{b7}—paired with Ward hierarchical linkage \cite{b8} and bootstrap stability checks. External agreement against full-space partitions and withheld institutional metadata is quantified using the Adjusted Rand Index (ARI) \cite{b12} and Normalized Mutual Information (NMI) \cite{b15}. Table~\ref{tab:related} contrasts our framework against representative prior studies.
 
 \begin{table}[htbp]
 \centering
-\caption{Distribution of 490 Real Scheduling Scenarios Across Seven International Benchmark Suites}
-\label{tab:dataset_suites}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccp{2.6cm}@{}}
-\toprule
-\textbf{Benchmark Institution / Suite} & \textbf{Curricula} & \textbf{Share} & \textbf{Source Profile} \\
-\midrule
-DDS-2008 (Bari) & 80 & 16.3\% & Polytechnic Bari \\
-EasyAcademy & 80 & 16.3\% & Multi-faculty real data \\
-FAU Erlangen & 80 & 16.3\% & Erlangen-Nuremberg \\
-ITC-2007 (Udine) & 80 & 16.3\% & Competition Comp01--21 \\
-UniUD (Udine) & 80 & 16.3\% & University of Udine \\
-UUMCAS (Malaysia) & 80 & 16.3\% & Univ.\ Utara Malaysia \\
-ITC-Test (Udine) & 10 & 2.0\% & Udine validation set \\
-\midrule
-\textbf{Total Real Scenarios} & \textbf{490} & \textbf{100.0\%} & \textbf{59 university instances} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Because individual `.ectt` instances contain dozens of distinct degree programs competing for shared campus rooms and slots, each valid curriculum $q \in \mathcal{Q}$ inside an instance naturally defines a coherent department-level scheduling scenario, capped at 80 scenarios per benchmark suite (via balanced round-robin sampling over instances) to yield $N = 490$ balanced scenarios without suite dominance. Notice that the suite label (`reference_regime`) and semester filename (`department`) are stored strictly as external metadata and withheld throughout feature preprocessing, PCA fitting, and clustering.
-
-\subsection{30-Feature Multi-Domain Constraint Taxonomy}
-For each curriculum scenario $q$, we compute $p = 30$ structural constraint features partitioned equally across three operational domains (Table~\ref{tab:features}):
-\begin{itemize}
-    \item \textbf{Course Features (10):} Scale (`num_courses`), core vs.\ shared offering balance (`core_course_ratio`, `elective_overlap_density`, `cross_dept_enrollment_rate`), delivery format (`lab_session_ratio`, `tutorial_session_ratio`), instructional intensity (`avg_weekly_contact_hours`, `credit_load_variance`), structural sequencing (`prerequisite_chain_depth`), and student demand (`max_concurrent_cohorts`).
-    \item \textbf{Faculty Features (10):} Staffing capacity (`num_faculty`, `student_faculty_ratio`, `adjunct_faculty_ratio`), schedule rigidity (`faculty_availability_scarcity`, `max_consecutive_hours_pressure`, `unavailable_slot_fraction`, `preferred_morning_slot_bias`), cross-unit sharing (`multi_dept_shared_faculty_ratio`), research reduction (`research_leave_fraction`), and course preparation span (`prep_load_diversity`).
-    \item \textbf{Room Features (10):} Physical supply (`num_rooms`), congestion (`room_utilization_pressure`, `evening_slot_overflow_rate`), specialty bottlenecks (`specialized_lab_dependency`, `large_hall_bottleneck_ratio`, `av_equipment_requirement_rate`, `accessibility_constraint_rate`), capacity cushion (`min_room_capacity_slack`), and spatial transition pressure (`campus_travel_gap_penalty`, `back_to_back_room_switch_rate`).
-\end{itemize}
-
-\begin{table}[htbp]
-\centering
-\caption{Thirty-Feature Multi-Domain Constraint Taxonomy}
-\label{tab:features}
+\caption{Comparison With Related Timetabling and Instance-Analysis Work}
+\label{tab:related}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lp{5.8cm}@{}}
+\begin{tabular}{@{}p{1.9cm}p{2.3cm}p{3.6cm}@{}}
 \toprule
-\textbf{Domain (10)} & \textbf{Structural Constraint Features Extracted from `.ectt`} \\
+\textbf{Study} & \textbf{Primary Focus} & \textbf{Contrast With Proposed Framework} \\
 \midrule
-Course & \texttt{num\_courses}, \texttt{core\_course\_ratio}, \texttt{elective\_overlap\_density}, \texttt{cross\_dept\_enrollment\_rate}, \texttt{lab\_session\_ratio}, \texttt{tutorial\_session\_ratio}, \texttt{avg\_weekly\_contact\_hours}, \texttt{credit\_load\_variance}, \texttt{prerequisite\_chain\_depth}, \texttt{max\_concurrent\_cohorts} \\
-\addlinespace[2pt]
-Faculty & \texttt{num\_faculty}, \texttt{student\_faculty\_ratio}, \texttt{adjunct\_faculty\_ratio}, \texttt{faculty\_availability\_scarcity}, \texttt{max\_consecutive\_hours\_pressure}, \texttt{multi\_dept\_shared\_faculty\_ratio}, \texttt{preferred\_morning\_slot\_bias}, \texttt{unavailable\_slot\_fraction}, \texttt{research\_leave\_fraction}, \texttt{prep\_load\_diversity} \\
-\addlinespace[2pt]
-Room & \texttt{num\_rooms}, \texttt{room\_utilization\_pressure}, \texttt{specialized\_lab\_dependency}, \texttt{large\_hall\_bottleneck\_ratio}, \texttt{av\_equipment\_requirement\_rate}, \texttt{accessibility\_constraint\_rate}, \texttt{campus\_travel\_gap\_penalty}, \texttt{min\_room\_capacity\_slack}, \texttt{back\_to\_back\_room\_switch\_rate}, \texttt{evening\_slot\_overflow\_rate} \\
+Ceschia et al.\ \cite{b1} & Survey of six benchmarks & Per-suite evaluation; no unsupervised cross-suite clustering. \\
+Gu et al.\ \cite{b24} & Review of 95 IP/ML studies & Identifies IP--ML need; no PCA/clustering pipeline. \\
+Banbara et al.\ \cite{b18} & ASP solver (\textit{teaspoon}) & Supplies \texttt{.ectt} benchmarks; focuses on ASP solving only. \\
+Bellio et al.\ \cite{b26} & Feature-based SA tuning & Tunes a single heuristic without cross-institution taxonomy. \\
+De Coster et al.\ \cite{b22} & Instance Space Analysis & Requires supervised multi-solver logs to project features. \\
+Jolliffe \cite{b10} & Variance-based PCA & Ignores predictive conflict retention during truncation. \\
+\textbf{This Work} & \textbf{Dual-criterion PCA + clusters} & \textbf{Solver-free 30 $\rightarrow$ 9 compression on 490 real \texttt{.ectt} scenarios.} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Empirical Conflict Outcomes via Greedy MRV/DSATUR Placement}
-To obtain realistic validation targets independent of handcrafted algebraic formulas, each `.ectt` instance undergoes a deterministic greedy Minimum Remaining Values / Degree-Saturation (MRV/DSATUR) lecture placement pass ordering events by unavailability tightness, shared-curriculum count, and student enrollment size~\cite{bib1,bib16}. For every curriculum $q$, four held-out conflict targets are recorded in $[0, 1]$:
-\begin{align}
-    y_{\text{room}} &= \text{clip}_{[0,1]}\!\left(0.55\,\text{overflow}_q + 0.45\,\text{lab\_dep}_q\right), \label{eq:room_clash}\\
-    y_{\text{fac}} &= \text{clip}_{[0,1]}\!\left(0.55\,q\text{-contention}_q + 0.45\,\text{avail\_scarcity}_q\right), \label{eq:fac_over}\\
-    y_{\text{unsched}} &= \text{clip}_{[0,1]}\!\left(0.65\,\text{unplaced}_q + 0.35\,\text{min\_days\_short}_q\right), \label{eq:unsched}\\
-    y_{\text{idx}} &= \text{clip}_{[0,1]}\!\left(0.40\,y_{\text{unsched}} + 0.30\,y_{\text{room}} + 0.30\,y_{\text{fac}}\right), \label{eq:conf_idx}
-\end{align}
-where $\text{overflow}_q$ measures greedy room-capacity overflows, $q\text{-contention}_q$ captures unavailable/blocked instructor-slot collisions, $\text{unplaced}_q$ measures unscheduled lectures, and $\text{min\_days\_short}_q$ tracks violations of minimum distinct teaching-day spread. These four targets are strictly isolated from PCA and clustering.
+\section{Multi-Disciplinary Real Benchmark Dataset}\label{sec:dataset}
 
-\section{Proposed Methodology}
-\label{sec:methodology}
+\subsection{International \texttt{.ectt} Corpus and Institutional Profiles}
+To evaluate our simplification pipeline on authentic academic constraints rather than synthetic assumptions alone, we ingest 61 standardized Extended Timetabling (\texttt{.ectt}) specification files (10.44~MB total) sourced from the open-source Potassco \textit{teaspoon} repository \cite{b18}, yielding 59 valid semester instances spanning seven international benchmark suites. Each \texttt{.ectt} instance defines a complete institutional term graph consisting of courses $c \in \mathcal{C}$ (weekly lectures, minimum working days, enrolled student headcounts, and double-lecture indicators), student curricula $q \in \mathcal{Q}$ specifying mandatory non-overlapping course sets, rooms $r \in \mathcal{R}$ with physical capacities and building identifiers, and instructor unavailability rules indexed by day and period.
 
-\subsection{Standardization and SVD-Based PCA}
-Given the raw $N \times p$ feature matrix $\mathbf{X}$ ($N = 490$, $p = 30$), missing entries (if any appear in user CSV uploads) are median-imputed and each column $j \in \{1,\dots,p\}$ is z-score standardized:
+Because large university instances bundle separate degree tracks competing for shared campus classrooms and time slots, each valid curriculum $q \in \mathcal{Q}$ naturally represents an individual department- or program-level scheduling scenario operating within its broader institutional term context. To prevent larger suites from dominating PCA covariance estimates while preserving institutional breadth, balanced round-robin sampling selects up to 80 curricula per benchmark family, forming a unified corpus of $N = 490$ real scheduling scenarios (Table~\ref{tab:suites}). Crucially, both the benchmark suite identifier (\texttt{reference\_regime}) and semester instance filename (\texttt{department}) are stripped prior to feature preprocessing and retained strictly for post-hoc external validation.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the 490 Real Curriculum Scenarios Across Seven \texttt{.ectt} Benchmark Suites}
+\label{tab:suites}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Suite} & \textbf{$N$} & \textbf{Inst.} & \textbf{Crs.} & \textbf{Rms.} & \textbf{Confl.} & \textbf{Clash} \\
+\midrule
+DDS-2008 (Bari) & 80 & 7 & 6.21 & 16.36 & 0.1497 & 0.1579 \\
+EasyAcademy & 80 & 12 & 7.28 & 25.04 & 0.1087 & 0.0461 \\
+FAU Erlangen & 80 & 6 & 5.25 & 49.03 & \textbf{0.2903} & \textbf{0.4035} \\
+ITC-2007 (Udine) & 80 & 20 & 4.44 & 15.35 & 0.1219 & 0.0483 \\
+ITC-Test (Udine) & 10 & 4 & 4.60 & 11.90 & 0.1218 & 0.0898 \\
+UUMCAS (Malaysia) & 80 & 1 & 5.44 & 32.00 & 0.1013 & 0.0006 \\
+UniUD (Udine) & 80 & 9 & 4.96 & 18.89 & 0.1156 & 0.0512 \\
+\midrule
+\textbf{Total / Overall} & \textbf{490} & \textbf{59} & \textbf{5.43} & \textbf{25.63} & \textbf{0.1473} & \textbf{0.1173} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:suites} immediately exposes the structural heterogeneity across universities: FAU Erlangen curricula share 49.03 rooms on average and record the highest empirical conflict index (0.2903) and room clash rate (0.4035), EasyAcademy averages the largest per-curriculum course count (7.28 courses), whereas UUMCAS (Malaysia) concentrates 80 programs inside a single campus graph of 32.00 rooms with virtually zero specialized room clash (0.0006) yet higher unscheduled lecture risk (0.0422 vs.\ 0.0028 at UniUD).
+
+\subsection{Latent Factor Coupling and 30-Feature Taxonomy}
+From every parsed curriculum graph, the extraction engine (\texttt{src/real\_ectt\_loader.py}) computes $p = 30$ normalized structural constraint features partitioned equally into 10 Course descriptors, 10 Faculty descriptors, and 10 Room descriptors. This balanced three-domain schema captures scale, elective connectivity, instructor scarcity, room utilization congestion, and spatial transition overhead simultaneously without encoding solver outputs or institution labels. Table~\ref{tab:taxonomy} enumerates all 30 input features alongside their operational roles.
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-Disciplinary Timetable Constraint Feature Taxonomy (30 Input Features)}
+\label{tab:taxonomy}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}clp{4.1cm}@{}}
+\toprule
+\textbf{Dom.} & \textbf{Feature Name} & \textbf{Constraint Meaning Captured} \\
+\midrule
+\multirow{10}{*}{\rotatebox{90}{\textbf{Course (10)}}}
+ & \texttt{num\_courses} & Distinct courses in curriculum \\
+ & \texttt{core\_course\_ratio} & Exclusive single-curriculum share \\
+ & \texttt{elective\_overlap\_density} & Cross-curriculum co-enrollment density \\
+ & \texttt{cross\_dept\_enrollment\_rate} & Share of multi-curriculum courses \\
+ & \texttt{lab\_session\_ratio} & Double-lecture or lab-intensive share \\
+ & \texttt{tutorial\_session\_ratio} & Single-lecture tutorial proportion \\
+ & \texttt{avg\_weekly\_contact\_hours} & Mean weekly lectures per course \\
+ & \texttt{credit\_load\_variance} & Spread of course lecture counts \\
+ & \texttt{prerequisite\_chain\_depth} & Mean required working-day span \\
+ & \texttt{max\_concurrent\_cohorts} & Peak student headcount in curriculum \\
+\midrule
+\multirow{10}{*}{\rotatebox{90}{\textbf{Faculty (10)}}}
+ & \texttt{num\_faculty} & Distinct instructors teaching cohort \\
+ & \texttt{student\_faculty\_ratio} & Total cohort seat-demand per instructor \\
+ & \texttt{adjunct\_faculty\_ratio} & Instructors with single-course load \\
+ & \texttt{faculty\_availability\_scarcity} & Fraction of unavailable slots per teacher \\
+ & \texttt{max\_consecutive\_hours\_pressure} & Lecture-load relative to available periods \\
+ & \texttt{multi\_dept\_shared\_faculty\_ratio} & Teachers spanning multiple curricula \\
+ & \texttt{preferred\_morning\_slot\_bias} & Afternoon blocking bias across teachers \\
+ & \texttt{unavailable\_slot\_fraction} & Total blocked timetable slots \\
+ & \texttt{research\_leave\_fraction} & Teachers blocked across whole days \\
+ & \texttt{prep\_load\_diversity} & Average courses taught per instructor \\
+\midrule
+\multirow{10}{*}{\rotatebox{90}{\textbf{Room (10)}}}
+ & \texttt{num\_rooms} & Feasible candidate rooms for cohort \\
+ & \texttt{room\_utilization\_pressure} & Weekly lectures relative to campus supply \\
+ & \texttt{specialized\_lab\_dependency} & Capacity-tight or restricted-room demand \\
+ & \texttt{large\_hall\_bottleneck\_ratio} & Courses needing top-capacity halls \\
+ & \texttt{av\_equipment\_requirement\_rate} & Double-slot/equipped lecture rate \\
+ & \texttt{accessibility\_constraint\_rate} & High-headcount single-room dependency \\
+ & \texttt{campus\_travel\_gap\_penalty} & Multi-building spread across courses \\
+ & \texttt{min\_room\_capacity\_slack} & Mean surplus capacity margin \\
+ & \texttt{back\_to\_back\_room\_switch\_rate} & Expected room changes across curriculum \\
+ & \texttt{evening\_slot\_overflow\_rate} & Late-period pressure under capacity caps \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-Out Scheduling-Conflict Signal Formulation}
+To measure whether unsupervised PCA preserves practically meaningful scheduling difficulty without fitting any solver performance predictor during compression, each \texttt{.ectt} instance undergoes a fast, deterministic greedy lecture placement simulation ordered by Minimum Remaining Values and Degree-Saturation (MRV/DSATUR) heuristics: events are prioritized by instructor unavailability tightness, shared-curriculum degree, and student enrollment headcount, and assigned greedily to feasible \texttt{(day, period, room)} triples minimizing hard clashes.
+
+From the resulting greedy schedule audit for each curriculum $q \in \mathcal{Q}$, four normalized conflict outcomes in $[0, 1]$ are computed as validation targets:
 \begin{equation}
-    z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}, \quad i = 1,\dots,N.
+    y_{\mathrm{room},q} = \mathrm{clip}_{[0,1]}\!\left(0.55\,\mathrm{overflow}_q + 0.45\,\mathrm{lab\_dep}_q\right), \label{eq:y_room}
 \end{equation}
-Using thin Singular Value Decomposition (SVD) on the standardized matrix $\mathbf{Z} \in \mathbb{R}^{N \times p}$ ensures numerical stability without forming potentially ill-conditioned covariance products:
 \begin{equation}
-    \mathbf{Z} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^{\top}, \qquad \mathbf{T}_k = \mathbf{Z}\mathbf{V}_k, \qquad \lambda_i = \frac{\sigma_i^2}{N-1},
+    y_{\mathrm{fac},q} = \mathrm{clip}_{[0,1]}\!\left(0.55\,\mathrm{q\_contention}_q + 0.45\,\mathrm{avail\_scarcity}_q\right), \label{eq:y_fac}
 \end{equation}
-where $\mathbf{V}_k \in \mathbb{R}^{p \times k}$ contains the top-$k$ orthonormal loading vectors ($\mathbf{V}_k^{\top}\mathbf{V}_k = \mathbf{I}_k$), $\mathbf{T}_k \in \mathbb{R}^{N \times k}$ gives orthogonal principal component scores, and $\lambda_i$ denotes the eigenvalue of component $i$. For visual interpretability in dashboards, Varimax-like sign alignment orients the largest-magnitude loading of each component positively without altering span or subspace geometry.
+\begin{equation}
+    y_{\mathrm{unsched},q} = \mathrm{clip}_{[0,1]}\!\left(0.65\,\mathrm{unplaced}_q + 0.35\,\mathrm{min\_days\_short}_q\right), \label{eq:y_unsched}
+\end{equation}
+and the composite scheduling-conflict index:
+\begin{equation}
+    y_{\mathrm{idx},q} = \mathrm{clip}_{[0,1]}\!\left(0.40\,y_{\mathrm{unsched},q} + 0.30\,y_{\mathrm{room},q} + 0.30\,y_{\mathrm{fac},q}\right). \label{eq:y_idx}
+\end{equation}
+Here $\mathrm{overflow}_q$ measures room-capacity overflow incidents during placement, $\mathrm{q\_contention}_q$ records blocked instructor and curriculum slot collisions, $\mathrm{unplaced}_q$ captures lectures left unscheduled, and $\mathrm{min\_days\_short}_q$ tracks minimum working-day spread violations. These four targets are strictly isolated from PCA fitting and clustering.
 
-\subsection{Dual-Criterion Dimensionality Selection}
-Standard rules such as Kaiser ($\lambda_i > 1$) or fixed 85\% variance thresholds rely solely on input covariance and ignore downstream scheduling risk~\cite{bib14}. We instead pair two complementary statistical criteria:
+\section{Methodology}\label{sec:method}
+
+\subsection{Standardization and PCA Decomposition}
+Let $\mathbf{X} \in \mathbb{R}^{N \times p}$ ($N = 490$, $p = 30$) denote the raw constraint matrix. Because descriptor units span integer course counts, percentages, and capacity margins, any missing values (supported for external CSV uploads) are first median-imputed, and every column $j \in \{1,\dots,p\}$ is zero-mean, unit-variance standardized:
+\begin{equation}
+    z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}, \qquad i = 1,\dots,N. \label{eq:zscore}
+\end{equation}
+To guarantee numerical stability under collinear features without squaring condition numbers in $\mathbf{Z}^{\top}\mathbf{Z}$, principal components are extracted via thin Singular Value Decomposition (SVD) of $\mathbf{Z}$:
+\begin{equation}
+    \mathbf{Z} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^{\top}, \qquad \mathbf{T}_k = \mathbf{Z}\mathbf{V}_k, \qquad \lambda_i = \frac{\sigma_i^2}{N - 1}, \label{eq:svd}
+\end{equation}
+where $\mathbf{V}_k \in \mathbb{R}^{p \times k}$ contains the top-$k$ orthonormal right singular vectors satisfying $\mathbf{V}_k^{\top}\mathbf{V}_k = \mathbf{I}_k$, $\mathbf{T}_k \in \mathbb{R}^{N \times k}$ holds uncorrelated component scores, and $\lambda_i$ is the sample variance along axis $i$. For consistent physical interpretation across plots and tables, the dominant-magnitude entry of each column vector $\mathbf{v}_i$ is sign-aligned positively, leaving both explained variance and Euclidean subspace distances unchanged.
+
+\subsection{Dual-Criterion Component Selection}
+Classical dimensionality rules consider input covariance in isolation: Kaiser's rule retains all components with $\lambda_i > 1$, while heuristic variance cutoffs target 80\% or 85\% cumulative variance \cite{b10}. On real multi-institutional timetables, statistical noise separation and predictive signal retention need not peak at the exact same rank. We therefore combine two objective criteria:
 \begin{enumerate}
-    \item \textbf{Horn's Parallel Analysis ($k_{\text{PA}}$)~\cite{bib17}:} We generate $B = 80$ null Gaussian matrices $\mathbf{Z}^{(b)} \sim \mathcal{N}(0,1)^{N \times p}$ matching exact sample dimensions and retain consecutive components whose sample eigenvalues exceed the 95th percentile of random null eigenvalues $\lambda_j^{(95)}$:
+    \item \textit{Horn's Parallel Analysis ($k_{\mathrm{PA}}$) \cite{b3}:} We draw $B = 80$ independent random Gaussian matrices $\mathbf{Z}^{(b)} \sim \mathcal{N}(0,1)^{N \times p}$ matching exact sample dimensions and compute their empirical eigenspectra. Denoting by $\lambda_j^{(95)}$ the 95th-percentile random eigenvalue at rank $j$, parallel analysis retains:
     \begin{equation}
-        k_{\text{PA}} = \max\left\{ i \in \{1,\dots,p\} : \lambda_j > \lambda_j^{(95)} \ \forall\, j \le i \right\}.
+        k_{\mathrm{PA}} = \max\left\{ i \in \{1,\dots,p\} : \lambda_j > \lambda_j^{(95)} \ \forall\, j \le i \right\}. \label{eq:pa}
     \end{equation}
-    \item \textbf{One-Standard-Error Conflict Plateau ($k^{*}$)~\cite{bib18}:} Inside 5-fold cross-validation where imputer, scaler, and PCA are re-estimated strictly per training fold, a Ridge regressor predicts held-out $y_{\text{idx}}$ from $\mathbf{T}_k$ across $k \in \{1,\dots,12, 15, 30\}$. Selecting the parsimonious plateau:
+    \item \textit{One-Standard-Error Conflict-Signal Plateau ($k^{*}$) \cite{b4}:} Across candidate subsets $k \in \{1,\dots,12, 15, 30\}$, we evaluate out-of-fold Ridge regression $R_{\mathrm{CV}}^{2}(k)$ predicting held-out $y_{\mathrm{idx}}$ from $\mathbf{T}_k$. Taking the smallest dimension within one standard error of the best PCA score:
     \begin{equation}
-        k^{*} = \min\left\{ k : R_{\text{CV}}^{2}(k) \ge R_{\max}^{2} - \text{SE}\!\left(R_{\max}^{2}\right) \right\},
+        k^{*} = \min\left\{ k : R_{\mathrm{CV}}^{2}(k) \ge R_{\max}^{2} - \mathrm{SE}\!\left(R_{\max}^{2}\right) \right\}, \label{eq:plateau}
     \end{equation}
-    guarantees no conflict-predictive signal is discarded prematurely. The final dimension is $k_{\text{sel}} = \max(k_{\text{PA}}, k^{*})$.
+    guards against dropping predictive scheduling structure.
 \end{enumerate}
+The final latent dimension is selected conservatively as $k_{\mathrm{sel}} = \max(k_{\mathrm{PA}}, k^{*})$.
 
-\subsection{Leakage-Free Conflict-Signal Preservation Audit}
-To verify that unsupervised compression does not strip subtle infeasibility structure, every candidate dimension $k$ is evaluated out-of-fold using Ridge regression (linear signal), Random Forest regression~\cite{bib20} (non-linear signal), Spearman rank correlation $\rho_s$, and Root Mean Squared Error (RMSE). Retention ratio relative to the unreduced 30-D feature space is defined as:
+\subsection{Leakage-Free Cross-Validation and PLS Benchmark}
+Evaluating reduced representations with global full-dataset scalers or PCA weights leaks test-fold distribution moments into predictive scoring. To enforce zero leakage, our cross-validation loop refits the median imputer, z-score scaler, PCA-$k$ projection, and downstream regression model exclusively inside each training fold of 5-fold CV, projecting held-out validation rows using training parameters only. Beyond linear Ridge regression ($L_2$-regularized), we evaluate nonlinear Random Forest regression \cite{b6} (200 trees), Spearman rank correlation $\rho_s$, Root Mean Squared Error (RMSE), and two dimensionless retention ratios:
 \begin{equation}
-    \eta_{\text{PCA}/30\text{D}} = \frac{R_{\text{CV}}^{2}(\text{PCA-}k)}{R_{\text{CV}}^{2}(30\text{-D})}, \qquad
-    \eta_{\text{PCA}/\text{PLS}} = \frac{R_{\text{CV}}^{2}(\text{PCA-}k)}{R_{\text{CV}}^{2}(\text{PLS-}k)},
+    \eta_{\mathrm{PCA}/30\mathrm{D}} = \frac{R_{\mathrm{CV}}^{2}(\mathrm{PCA}\text{-}k)}{R_{\mathrm{CV}}^{2}(30\text{-D})}, \qquad
+    \eta_{\mathrm{PCA}/\mathrm{PLS}} = \frac{R_{\mathrm{CV}}^{2}(\mathrm{PCA}\text{-}k)}{R_{\mathrm{CV}}^{2}(\mathrm{PLS}\text{-}k)}. \label{eq:ret}
 \end{equation}
-where supervised Partial Least Squares (PLS-$k$)~\cite{bib19} serves as an oracle upper bound that explicitly uses conflict targets when constructing its $k$ latent components. Zero data leakage is further verified by permuting $y_{\text{idx}}$ across scenarios and confirming $R_{\text{CV}}^{2} \le 0$.
-
-\subsection{Two-Level Clustering and Strategy Assignment}
-Operating directly on reduced Euclidean coordinates $\mathbf{T}_{k_{\text{sel}}}$, we fit a hierarchical-to-archetype decomposition spanning $k \in \{2,\dots,9\}$ across K-Means (50 restarts), Ward agglomerative clustering~\cite{bib25}, and Gaussian Mixture Models (GMM). Model selection proceeds in two stages:
-\begin{enumerate}
-    \item \textbf{Macro-Regimes ($k = 2$):} Separates coarse operational regimes (Coupling/Enrollment-Led vs.\ Lab/Infrastructure-Led).
-    \item \textbf{Operational Archetypes ($k \ge 3$):} Minimizes the Bayesian Information Criterion~\cite{bib21},
-    \begin{equation}
-        \text{BIC}(k) = m_k \ln N - 2 \ln \hat{L}_k,
-    \end{equation}
-    subject to a stability gate requiring mean pairwise Adjusted Rand Index ($\text{ARI}_{\text{boot}} \ge 0.85$) across 25 bootstrap 80\% subsamples~\cite{bib22}.
-\end{enumerate}
-External agreement between discovered archetypes, full 30-D clusters, and withheld institutional labels is quantified via Adjusted Rand Index (ARI) and Normalized Mutual Information (NMI)~\cite{bib22,bib23}. Algorithm~\ref{alg:pipeline} summarizes the complete workflow.
+Here Partial Least Squares (PLS-$k$) \cite{b5} acts as a supervised oracle baseline that intentionally leverages conflict outcomes to orient its $k$ components; high $\eta_{\mathrm{PCA}/\mathrm{PLS}}$ confirms that unsupervised directions capture nearly as much conflict variance as a target-aware factorization. Permutation tests shuffling $y_{\mathrm{idx}}$ confirm $R_{\mathrm{CV}}^{2} \le 0$. Algorithm~\ref{alg:pca} summarizes this selection and signal-audit workflow.
 
 \begin{algorithm}[htbp]
-\caption{Leakage-Free PCA Simplification and Two-Level Scenario Clustering}
-\label{alg:pipeline}
+\caption{Leakage-Free PCA Selection and Signal Validation}
+\label{alg:pca}
 \begin{algorithmic}[1]
-\Require Raw constraint matrix $\mathbf{X} \in \mathbb{R}^{N \times 30}$, held-out conflict vector $\mathbf{y} \in [0,1]^N$, bootstrap replicates $B = 80$, cluster stability floor $\tau = 0.85$.
-\Ensure Selected PCs $k_{\text{sel}}$, archetype labels $\mathbf{c} \in \{0,\dots,k_{\text{arch}}-1\}^N$, retention $\eta$.
-\State Fit median imputer, z-score scaler, and SVD on $\mathbf{X}$ to obtain loadings $\mathbf{V}$, scores $\mathbf{T}$, and eigenvalues $\{\lambda_i\}_{i=1}^{30}$.
-\State Compute Horn's 95th-percentile null thresholds $\{\lambda_i^{(95)}\}$ across $B$ $\mathcal{N}(0,1)^{N\times 30}$ matrices $\rightarrow$ $k_{\text{PA}}$.
-\For{each $k \in \{1,\dots,12,15,30\}$}
-    \State Inside 5-fold CV, fit imputer, scaler, PCA-$k$, and Ridge/RF regressors exclusively on training folds.
-    \State Compute out-of-fold $R_{\text{CV}}^2(k)$, RMSE, and Spearman $\rho_s$ against $\mathbf{y}$.
-\EndFor
-\State Select plateau $k^{*} = \min\{k : R_{\text{CV}}^2(k) \ge R_{\max}^2 - \text{SE}(R_{\max}^2)\}$; set $k_{\text{sel}} \leftarrow \max(k_{\text{PA}}, k^{*})$.
-\State Fit macro K-Means ($k = 2$) on $\mathbf{T}_{k_{\text{sel}}}$.
-\For{$k = 2,\dots,9$}
-    \State Fit K-Means, Ward, and GMM on $\mathbf{T}_{k_{\text{sel}}}$; compute Silhouette, CH, DB, GMM BIC, and 25-run 80\%-subsample $\text{ARI}_{\text{boot}}$.
-\EndFor
-\State Select $k_{\text{arch}} = \arg\min_{k \ge 3,\, \text{ARI}_{\text{boot}} \ge \tau} \text{BIC}(k)$ (fallback: best BIC if none passes floor).
-\State Validate $\mathbf{c}$ against full 30-D K-Means, Ward, GMM, and withheld institutional suite labels; map each archetype to solver policy.
+\REQUIRE Raw constraint matrix $\mathbf{X} \in \mathbb{R}^{N \times 30}$, held-out conflict targets $\mathbf{y} \in [0,1]^{N}$, null replicates $B = 80$.
+\ENSURE Selected component count $k_{\mathrm{sel}}$, orthogonal score matrix $\mathbf{T}_{k_{\mathrm{sel}}}$, retention ratio $\eta_{\mathrm{PCA}/30\mathrm{D}}$.
+\STATE Impute and standardize $\mathbf{X}$ via \eqref{eq:zscore}; compute SVD $\mathbf{Z} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^{\top}$ and sample eigenvalues $\lambda_i$.
+\STATE Draw $B$ Gaussian matrices $\mathbf{Z}^{(b)} \sim \mathcal{N}(0,1)^{N\times 30}$ to compute 95th-percentile thresholds $\lambda_i^{(95)}$ and $k_{\mathrm{PA}}$ via \eqref{eq:pa}.
+\FOR{each candidate rank $k \in \{1,\dots,12,15,30\}$}
+    \FOR{each fold $f = 1,\dots,5$}
+        \STATE Fit imputer, scaler, and PCA-$k$ strictly on training fold $\mathbf{X}_{\mathrm{train}}^{(f)}$.
+        \STATE Transform both $\mathbf{X}_{\mathrm{train}}^{(f)}$ and $\mathbf{X}_{\mathrm{val}}^{(f)}$ using training-fold parameters.
+        \STATE Fit Ridge, Random Forest, and supervised PLS-$k$ on training scores; predict $\hat{\mathbf{y}}_{\mathrm{val}}^{(f)}$.
+    \ENDFOR
+    \STATE Aggregate out-of-fold $R_{\mathrm{CV}}^{2}(k)$, fold $\mathrm{SE}$, RMSE, Spearman $\rho_s$, and retention $\eta$.
+\ENDFOR
+\STATE Identify 1-SE plateau $k^{*}$ via \eqref{eq:plateau}; set $k_{\mathrm{sel}} \leftarrow \max(k_{\mathrm{PA}}, k^{*})$ and output $\mathbf{T}_{k_{\mathrm{sel}}}$.
 \end{algorithmic}
 \end{algorithm}
 
-\section{Experimental Results and Discussion}
-\label{sec:results}
+\subsection{Two-Level Scenario Clustering and Profiling}
+Within the reduced Euclidean subspace $\mathbf{T}_{k_{\mathrm{sel}}}$, we uncover operational structure at two granularities. At the macro level ($k_{\mathrm{macro}} = 2$), K-Means partitions scenarios into broad campus-wide scheduling regimes separating enrollment- and coupling-driven curricula from infrastructure- and laboratory-led environments. Across finer archetype resolutions $k \in \{2,\dots,9\}$, we compare K-Means (50 random initializations), Ward minimum-variance agglomerative clustering \cite{b8}, and diagonal/full-covariance Gaussian Mixture Models (GMM). Model selection minimizes the Gaussian Mixture Bayesian Information Criterion \cite{b7}:
+\begin{equation}
+    \mathrm{BIC}(k) = m_k \ln N - 2 \ln \hat{L}_k, \label{eq:bic}
+\end{equation}
+where $m_k$ counts free GMM parameters and $\hat{L}_k$ is the maximized log-likelihood, subject to an empirical stability constraint requiring mean pairwise Adjusted Rand Index $\mathrm{ARI}_{\mathrm{boot}} \ge 0.85$ across 25 bootstrap 80\% subsamples \cite{b12}. External consistency against full 30-D clusters and withheld university benchmark suites is evaluated via ARI and NMI \cite{b15}. Algorithm~\ref{alg:cluster} formalizes the two-level clustering procedure.
 
-\subsection{PCA Eigenspectrum and Dual-Criterion Component Selection}
-Across the 490 real curriculum scenarios, the 30 constraint features exhibit substantial correlation: the leading eigenvalue reaches $\lambda_1 = 8.7047$ (28.90\% of total variance), and the first four components alone explain 61.67\% of campus-wide constraint variability. Table~\ref{tab:pca_spectrum} lists eigenvalues, Horn's 95th-percentile null thresholds, individual and cumulative variance, and Pearson correlations with held-out `scheduling_conflict_index` across the top 13 principal components.
+\begin{algorithm}[htbp]
+\caption{Two-Level Scenario Clustering and Validation}
+\label{alg:cluster}
+\begin{algorithmic}[1]
+\REQUIRE Reduced scores $\mathbf{T}_{k_{\mathrm{sel}}} \in \mathbb{R}^{N \times k_{\mathrm{sel}}}$, stability floor $\tau = 0.85$, withheld metadata labels.
+\ENSURE Macro labels $\mathbf{m}$, archetype labels $\mathbf{c}$, validation metrics (ARI, NMI, nesting purity).
+\STATE Fit macro K-Means ($k = 2$) on $\mathbf{T}_{k_{\mathrm{sel}}}$ to obtain macro-regimes $\mathbf{m}$.
+\FOR{$k = 2,\dots,9$}
+    \STATE Fit K-Means (50 restarts), Ward linkage, and GMM on $\mathbf{T}_{k_{\mathrm{sel}}}$.
+    \STATE Compute Silhouette, Calinski--Harabasz, Davies--Bouldin, and GMM $\mathrm{BIC}(k)$ via \eqref{eq:bic}.
+    \STATE Draw 25 subsamples (80\% without replacement) to measure mean pairwise $\mathrm{ARI}_{\mathrm{boot}}(k)$.
+\ENDFOR
+\STATE Select $k_{\mathrm{arch}} = \arg\min_{k \ge 3,\, \mathrm{ARI}_{\mathrm{boot}}(k) \ge \tau} \mathrm{BIC}(k)$.
+\STATE Compare $\mathbf{c}$ against full 30-D K-Means, Ward, GMM, and withheld institutional suite labels using ARI and NMI.
+\STATE Compute domain z-scores, held-out conflict means, macro nesting purity, and assign reusable solver strategies per archetype.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Results and Discussion}\label{sec:results}
+
+\subsection{PCA Reduction and Component Interpretation}
+Standardizing the $490 \times 30$ real benchmark matrix reveals pronounced correlation structure across institutional domains. As reported in Table~\ref{tab:eigenspectrum}, the leading component captures $\lambda_1 = 8.7047$ (28.90\% of total variance), and the first four axes together explain 61.67\% of variance across all 30 constraint variables. Crucially, examining the parallel-analysis column highlights the value of combining both selection rules on real data: Horn's 95th-percentile null threshold halts at $k_{\mathrm{PA}} = 7$ ($\lambda_7 = 1.3796 > 1.2502$, while $\lambda_8 = 1.0338 < 1.2146$), Kaiser's criterion ($\lambda > 1$) selects $8$ components, and an 85\% cumulative-variance rule requires $10$ components. However, evaluating out-of-fold conflict predictability shows a meaningful jump from $k = 8$ ($R_{\mathrm{CV}}^2 = 0.7368$) to $k = 9$ ($R_{\mathrm{CV}}^2 = 0.7548$), bringing PCA-9 within one standard error ($\mathrm{SE} = 0.0057$) of the $k = 12$ peak ($0.7612$). The combined rule $k_{\mathrm{sel}} = \max(7, 9) = 9$ therefore retains PC8 and PC9 intentionally, achieving a 70.0\% feature reduction ($30 \rightarrow 9$) while capturing 84.31\% total variance (Figure~\ref{fig:scree}).
 
 \begin{table}[htbp]
 \centering
-\caption{PCA Eigenspectrum, Horn Parallel Analysis Thresholds, and Conflict Correlations ($N = 490$ Real Scenarios)}
-\label{tab:pca_spectrum}
+\caption{PCA Eigenspectrum, Parallel Analysis, and Conflict Correlation ($N = 490$ Real Scenarios)}
+\label{tab:eigenspectrum}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}cccccc@{}}
 \toprule
-\textbf{PC} & \textbf{Eigenvalue} & \textbf{PA 95th Pct} & \textbf{Var (\%)} & \textbf{Cum (\%)} & \textbf{Corr ($y_{\text{idx}}$)} \\
+\textbf{PC} & \textbf{Eigenvalue} & \textbf{PA 95th Pct} & \textbf{Var (\%)} & \textbf{Cum (\%)} & \textbf{Corr ($y_{\mathrm{idx}}$)} \\
 \midrule
 PC1 & \textbf{8.7047} & 1.5352 & 28.90 & 28.90 & $-0.679$ \\
 PC2 & \textbf{3.9993} & 1.4557 & 13.28 & 42.17 & $+0.369$ \\
@@ -261,106 +298,113 @@ PC5 & \textbf{2.0672} & 1.3220 & 6.86 & 68.53 & $-0.183$ \\
 PC6 & \textbf{1.4672} & 1.2869 & 4.87 & 73.41 & $+0.164$ \\
 PC7 & \textbf{1.3796} & 1.2502 & 4.58 & 77.99 & $-0.070$ \\
 PC8 & 1.0338 & 1.2146 & 3.43 & 81.42 & $+0.099$ \\
-PC9 & \textbf{0.8718}$^{\dagger}$ & 1.1861 & 2.89 & \textbf{84.31} & --- \\
+PC9 & \textbf{0.8718}$^{\dagger}$ & 1.1861 & 2.89 & \textbf{84.31} & Kept \\
 \midrule
 PC10 & 0.7690 & 1.1562 & 2.55 & 86.86 & Dropped \\
 PC11 & 0.6596 & 1.1260 & 2.19 & 89.05 & Dropped \\
 PC12 & 0.5430 & 1.1011 & 1.80 & 90.85 & Dropped \\
 PC13 & 0.4366 & 1.0772 & 1.45 & 92.30 & Dropped \\
 \bottomrule
-\multicolumn{6}{l}{\scriptsize $^{\dagger}$PC8 exceeds Kaiser ($>1$), PA stops at $k_{\text{PA}} = 7$, and 1-SE conflict plateau selects $k^{*} = 9$.}
+\multicolumn{6}{l}{\scriptsize $^{\dagger}$PA stops at $k_{\mathrm{PA}} = 7$; Kaiser gives $8$; 1-SE conflict plateau selects $k^{*} = 9$.}
 \end{tabular}
 \end{table}
 
-Crucially, Figure~\ref{fig:scree} highlights why dual-criterion selection outperforms fixed variance rules on real institutional benchmarks. Horn's Parallel Analysis terminates at $k_{\text{PA}} = 7$ ($\lambda_7 = 1.3796 > 1.2502$, while $\lambda_8 = 1.0338 < 1.2146$), whereas the Kaiser cutoff retains $8$ components and a rigid 85\% variance threshold requires $10$ components. However, evaluating out-of-fold predictive retention reveals a meaningful jump between $k = 8$ (Ridge $R_{\text{CV}}^2 = 0.7368$) and $k = 9$ (Ridge $R_{\text{CV}}^2 = 0.7548$, within one standard error $\text{SE} = 0.0057$ of the best PCA score $0.7612$ at $k = 12$). Thus $k_{\text{sel}} = \max(7, 9) = 9$ compresses 30 features by 70.0\% while retaining 84.31\% of variance and capturing latent conflict structure missed by $k_{\text{PA}} = 7$ alone.
-
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{01_pca_scree_and_parallel_analysis.png}
-    \caption{PCA scree plot, Horn's Parallel Analysis 95th-percentile random threshold ($k_{\text{PA}} = 7$), and cumulative explained variance showing dual-criterion selection at $k_{\text{sel}} = 9$ (84.31\% cumulative variance).}
-    \label{fig:scree}
+\centerline{\includegraphics[width=\columnwidth]{01_pca_scree_and_parallel_analysis.png}}
+\caption{Scree plot with Horn's parallel analysis 95th-percentile threshold ($k_{\mathrm{PA}} = 7$) and cumulative explained variance showing selection at $k_{\mathrm{sel}} = 9$ (84.31\% variance).}
+\label{fig:scree}
 \end{figure}
 
-\subsection{Domain Interpretation of Leading Principal Components}
-Table~\ref{tab:loadings} and Figure~\ref{fig:loadings} summarize the top absolute loadings across PC1--PC4, revealing clean physical interpretations aligned with institutional scheduling reality:
-\begin{itemize}
-    \item \textbf{PC1 (28.90\% variance, $r = -0.679$ with conflict):} Contrasts high-hour, high-concurrency lecture loads (`avg_weekly_contact_hours` $+0.8223$, `max_concurrent_cohorts` $+0.7873$, `evening_slot_overflow_rate` $+0.7472$, `room_utilization_pressure` $+0.7356$) against heavy specialized laboratory reliance (`specialized_lab_dependency` $-0.8052$).
-    \item \textbf{PC2 (13.28\% variance, $r = +0.369$):} Captures interdisciplinary elective coupling and morning faculty preference (`elective_overlap_density` $+0.8117$, `preferred_morning_slot_bias` $+0.6765$, `cross_dept_enrollment_rate` $+0.6461$, `multi_dept_shared_faculty_ratio` $+0.5217$) opposing closed core curricula (`core_course_ratio` $-0.6461$).
-    \item \textbf{PC3 (10.38\% variance, $r = +0.263$):} Reflects sheer program scale and spatial accessibility complexity (`num_courses` $+0.8345$, `num_faculty` $+0.7795$, `accessibility_constraint_rate` $+0.6131$, `back_to_back_room_switch_rate` $+0.4422$).
-    \item \textbf{PC4 (9.12\% variance, $r = -0.057$):} Isolates physical room inventory size (`num_rooms` $+0.6503$) opposing faculty research leave and rigid prerequisite depth (`research_leave_fraction` $-0.5371$, `prerequisite_chain_depth` $-0.4691$).
-\end{itemize}
+Inspecting the largest component loadings in Table~\ref{tab:loadings} and Figure~\ref{fig:loadings} shows that orthogonal SVD directions align naturally with operational timetabling mechanisms rather than arbitrary statistical blends. PC1 (28.90\% variance, $r = -0.679$ with $y_{\mathrm{idx}}$) cleanly separates dense weekly contact-hour and concurrent-cohort lecture workloads (\texttt{avg\_weekly\_contact\_hours} $+0.8223$, \texttt{max\_concurrent\_cohorts} $+0.7873$, \texttt{evening\_slot\_overflow\_rate} $+0.7472$, \texttt{room\_utilization\_pressure} $+0.7356$) from specialized, tightly capacity-constrained room dependencies (\texttt{specialized\_lab\_dependency} $-0.8052$). PC2 (13.28\% variance, $r = +0.369$) isolates cross-departmental elective entanglement and morning scheduling stiffness (\texttt{elective\_overlap\_density} $+0.8117$, \texttt{preferred\_morning\_slot\_bias} $+0.6765$, \texttt{cross\_dept\_enrollment\_rate} $+0.6461$, \texttt{multi\_dept\_shared\_faculty\_ratio} $+0.5217$) opposing insular core tracks (\texttt{core\_course\_ratio} $-0.6461$). Meanwhile, PC3 (10.38\%, $r = +0.263$) captures sheer scale and spatial transition overhead (\texttt{num\_courses} $+0.8345$, \texttt{num\_faculty} $+0.7795$, \texttt{accessibility\_constraint\_rate} $+0.6131$), and PC4 (9.12\%) contrasts campus room pool depth (\texttt{num\_rooms} $+0.6503$) against faculty research blocks (\texttt{research\_leave\_fraction} $-0.5371$).
 
 \begin{table}[htbp]
 \centering
-\caption{Dominant Feature Loadings on Leading Principal Components}
+\caption{Top Five Feature Loadings for Principal Components PC1--PC4}
 \label{tab:loadings}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}llcr@{}}
+\begin{tabular}{@{}clcr@{}}
 \toprule
 \textbf{PC} & \textbf{Feature} & \textbf{Domain} & \textbf{Loading} \\
 \midrule
-\multirow{5}{*}{PC1 (28.90\%)} & \texttt{avg\_weekly\_contact\_hours} & Course & $+0.8223$ \\
+\multirow{5}{*}{PC1 (28.90\%)}
+ & \texttt{avg\_weekly\_contact\_hours} & Course & $+0.8223$ \\
  & \texttt{specialized\_lab\_dependency} & Room & $-0.8052$ \\
  & \texttt{max\_concurrent\_cohorts} & Course & $+0.7873$ \\
  & \texttt{evening\_slot\_overflow\_rate} & Room & $+0.7472$ \\
  & \texttt{room\_utilization\_pressure} & Room & $+0.7356$ \\
 \midrule
-\multirow{5}{*}{PC2 (13.28\%)} & \texttt{elective\_overlap\_density} & Course & $+0.8117$ \\
+\multirow{5}{*}{PC2 (13.28\%)}
+ & \texttt{elective\_overlap\_density} & Course & $+0.8117$ \\
  & \texttt{preferred\_morning\_slot\_bias} & Faculty & $+0.6765$ \\
  & \texttt{cross\_dept\_enrollment\_rate} & Course & $+0.6461$ \\
  & \texttt{core\_course\_ratio} & Course & $-0.6461$ \\
  & \texttt{multi\_dept\_shared\_faculty\_ratio} & Faculty & $+0.5217$ \\
 \midrule
-\multirow{5}{*}{PC3 (10.38\%)} & \texttt{num\_courses} & Course & $+0.8345$ \\
+\multirow{5}{*}{PC3 (10.38\%)}
+ & \texttt{num\_courses} & Course & $+0.8345$ \\
  & \texttt{num\_faculty} & Faculty & $+0.7795$ \\
  & \texttt{accessibility\_constraint\_rate} & Room & $+0.6131$ \\
  & \texttt{back\_to\_back\_room\_switch\_rate} & Room & $+0.4422$ \\
  & \texttt{room\_utilization\_pressure} & Room & $-0.3837$ \\
+\midrule
+\multirow{5}{*}{PC4 (9.12\%)}
+ & \texttt{num\_rooms} & Room & $+0.6503$ \\
+ & \texttt{research\_leave\_fraction} & Faculty & $-0.5371$ \\
+ & \texttt{prerequisite\_chain\_depth} & Course & $-0.4691$ \\
+ & \texttt{core\_course\_ratio} & Course & $+0.4587$ \\
+ & \texttt{cross\_dept\_enrollment\_rate} & Course & $-0.4587$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{02_pca_loadings_and_biplot.png}
-    \caption{PCA loading structure and PC1--PC2 biplot across the 490 real curriculum scenarios colored by held-out scheduling conflict index.}
-    \label{fig:loadings}
+\centerline{\includegraphics[width=\columnwidth]{02_pca_loadings_and_biplot.png}}
+\caption{Top constraint loadings and correlation biplot across Course, Faculty, and Room domains in PC1--PC2 space.}
+\label{fig:loadings}
 \end{figure}
 
-\subsection{Conflict-Signal Preservation Across Dimensions and Targets}
-Table~\ref{tab:preservation} reports out-of-fold predictive accuracy for held-out `scheduling_conflict_index` across progressively larger subspaces. Moving from $k = 1$ (Ridge $R^2 = 0.4574$, 54.05\% retention) through $k = 7$ (0.7276, 85.98\% retention) to $k_{\text{sel}} = 9$ reaches Ridge $R^2 = 0.7548$ ($\text{RMSE} = 0.0459$, Spearman $\rho_s = 0.8056$), capturing **89.20\%** of the full 30-D Ridge signal ($0.8463$) and **89.33\%** of supervised PLS-9 ($0.8450$) while never observing conflict outcomes during feature projection. On non-linear Random Forest modeling, PCA-9 retains **90.33\%** of full-space performance ($R^2 = 0.7774$ vs.\ $0.8607$). Increasing $k$ from 9 to 12 improves Ridge $R^2$ by only $+0.0064$ ($0.7612$, within one SE of $0.7548$), validating $k = 9$ as the efficiency elbow (Figure~\ref{fig:preservation}).
+\subsection{Conflict-Signal Preservation}
+Table~\ref{tab:signal_sweep} and Figure~\ref{fig:preservation} trace strictly out-of-fold conflict predictability from $k = 1$ up to the unreduced 30-feature baseline. Retaining only one component leaves Ridge $R_{\mathrm{CV}}^2 = 0.4574$ (54.05\% linear retention). Predictability improves steadily through $k = 7$ (0.7276, 85.98\% retention) and reaches $R_{\mathrm{CV}}^2 = 0.7548$ ($\mathrm{RMSE} = 0.0459$, Spearman $\rho_s = 0.8056$) at $k_{\mathrm{sel}} = 9$—capturing \textbf{89.20\%} of the full 30-D Ridge signal ($0.8463$). Under nonlinear Random Forest regression, PCA-9 achieves $R_{\mathrm{CV}}^2 = 0.7774$ vs.\ $0.8607$ in 30-D, corresponding to \textbf{90.33\%} nonlinear retention. Equally telling, unsupervised PCA-9 recovers \textbf{89.33\%} of supervised PLS-9 performance ($0.8450$), confirming that dominant constraint covariance carries nearly all scheduling-conflict signal without inspecting targets. Extending beyond $k = 9$ to $k = 12$ yields a marginal Ridge increase to $0.7612$ ($+0.0064$, within one standard error of $0.7548$), justifying $k = 9$ as the optimal efficiency operating point. Notice also that unconstrained PLS-30 overfits collinear covariates ($R_{\mathrm{CV}}^2 < 0$), underscoring why orthogonal PCA regularization is valuable even for regression stability.
 
 \begin{table}[htbp]
 \centering
-\caption{5-Fold Cross-Validated Conflict-Signal Preservation Across Reduced Subspaces}
-\label{tab:preservation}
+\caption{Leakage-Free 5-Fold CV Conflict Prediction Across Component Counts}
+\label{tab:signal_sweep}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
 \textbf{$k$} & \textbf{Cum Var} & \textbf{Ridge $R^2$} & \textbf{RF $R^2$} & \textbf{PLS $R^2$} & \textbf{Spearman $\rho_s$} & \textbf{Ret (\%)} \\
 \midrule
 1 & 28.90\% & 0.4574 & 0.5543 & 0.6382 & 0.6342 & 54.05 \\
+2 & 42.17\% & 0.5939 & 0.6207 & 0.7518 & 0.6684 & 70.18 \\
 3 & 52.56\% & 0.6599 & 0.7081 & 0.7873 & 0.6983 & 77.98 \\
+4 & 61.67\% & 0.6646 & 0.7480 & 0.8083 & 0.7109 & 78.54 \\
 5 & 68.53\% & 0.6958 & 0.7623 & 0.8235 & 0.7271 & 82.22 \\
 7 & 77.99\% & 0.7276 & 0.7698 & 0.8384 & 0.7478 & 85.98 \\
-8 & 81.42\% & 0.7368 & 0.7731 & 0.8439 & 0.7878 & 87.07 \\
+8 & 81.42\% & 0.7368 & 0.7750 & 0.8422 & 0.7631 & 87.07 \\
 \textbf{9} & \textbf{84.31\%} & \textbf{0.7548} & \textbf{0.7774} & \textbf{0.8450} & \textbf{0.8056} & \textbf{89.20} \\
-10 & 86.86\% & 0.7544 & 0.7805 & 0.8450 & 0.8070 & 89.15 \\
-12 & 90.85\% & 0.7612 & 0.7822 & 0.8464 & 0.8098 & 89.95 \\
+10 & 86.86\% & 0.7531 & 0.7784 & 0.8457 & 0.8067 & 89.00 \\
+12 & 90.27\% & 0.7612 & 0.7822 & 0.8464 & 0.8098 & 89.95 \\
 \midrule
-30 (Full) & 100.00\% & 0.8463 & 0.8607 & 0.8463 & 0.8840 & 100.00 \\
+30 (Full) & 100.00\% & 0.8463 & 0.8607 & --- & 0.8840 & 100.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Evaluating each held-out conflict target individually at $k = 9$ (Table~\ref{tab:target_retention}) confirms balanced preservation: Ridge retention reaches 90.57\% for `faculty_overload_rate` ($0.7322$ vs.\ $0.8084$), 81.65\% for `room_clash_rate` ($0.7801$ vs.\ $0.9554$), and 95.74\% for `unscheduled_course_risk` ($0.0999$ vs.\ $0.1044$). Note that the lower absolute $R^2$ for `unscheduled_course_risk` reflects the sparse tail of unplaced lectures in real benchmark graphs when heuristic greedy search succeeds on feasible rooms.
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{03_conflict_signal_preservation.png}}
+\caption{Cross-validated conflict-signal preservation across principal component counts compared against the full 30-feature space and supervised PLS.}
+\label{fig:preservation}
+\end{figure}
+
+Checking all four held-out targets individually at $k = 9$ (Table~\ref{tab:targets}) shows balanced preservation across failure modes: Ridge retains 90.57\% for \texttt{faculty\_overload\_rate} ($0.7322$ vs.\ $0.8084$), 95.74\% for \texttt{unscheduled\_course\_risk} ($0.0999$ vs.\ $0.1044$), 89.20\% for \texttt{scheduling\_conflict\_index}, and 81.65\% for \texttt{room\_clash\_rate} ($0.7801$ vs.\ $0.9554$). Because greedy MRV/DSATUR succeeds in placing nearly all lectures in most European benchmark rooms, \texttt{unscheduled\_course\_risk} takes small absolute values concentrated in a sparse tail, explaining its lower raw $R^2$ alongside high relative retention.
 
 \begin{table}[htbp]
 \centering
-\caption{Target-by-Target Conflict Retention at PCA-9 vs.\ Full 30-D Space}
-\label{tab:target_retention}
+\caption{Ridge CV $R^2$ Retention Across All Four Held-Out Conflict Targets ($k = 9$)}
+\label{tab:targets}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -368,180 +412,209 @@ Evaluating each held-out conflict target individually at $k = 9$ (Table~\ref{tab
 \textbf{Held-Out Conflict Target} & \textbf{30-D Ridge $R^2$} & \textbf{PCA-9 $R^2$} & \textbf{PLS-9 $R^2$} & \textbf{Retention} \\
 \midrule
 \texttt{scheduling\_conflict\_index} & 0.8463 & 0.7548 & 0.8450 & 89.20\% \\
-\texttt{room\_clash\_rate} & 0.9554 & 0.7801 & 0.9462 & 81.65\% \\
-\texttt{faculty\_overload\_rate} & 0.8084 & 0.7322 & 0.8078 & 90.57\% \\
-\texttt{unscheduled\_course\_risk} & 0.1044 & 0.0999 & 0.1049 & 95.74\% \\
+\texttt{room\_clash\_rate} & 0.9554 & 0.7801 & 0.9532 & 81.65\% \\
+\texttt{faculty\_overload\_rate} & 0.8084 & 0.7322 & 0.8047 & 90.57\% \\
+\texttt{unscheduled\_course\_risk} & 0.1044 & 0.0999 & 0.1108 & 95.74\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{03_conflict_signal_preservation.png}
-    \caption{Conflict-signal preservation curve comparing PCA-$k$ Ridge and Random Forest 5-fold CV $R^2$ against full 30-D baselines and supervised PLS-$k$, establishing the 1-SE plateau at $k = 9$ (89.20\% linear, 90.33\% non-linear retention).}
-    \label{fig:preservation}
-\end{figure}
-
-\subsection{Two-Level Scenario Clustering and Model Selection}
-Sweeping $k = 2,\dots,9$ in the PCA-9 subspace (Table~\ref{tab:ksweep}, Figure~\ref{fig:clusters_sel}) identifies clean structure at both granularity levels:
-\begin{itemize}
-    \item \textbf{Macro-Regimes ($k = 2$):} Separates \textbf{M0: Coupling \& Enrollment-Led} ($103$ scenarios, 21.0\%, high course coupling $z = +0.46$, mean conflict $0.2841$) from \textbf{M1: Lab \& Infrastructure-Led} ($387$ scenarios, 79.0\%, mean conflict $0.1110$).
-    \item \textbf{Operational Archetypes ($k = 6$):} Achieves both the global peak Silhouette score ($0.3664$), lowest Davies--Bouldin index ($1.0896$), highest Calinski--Harabasz score ($154.40$), and the lowest GMM BIC ($10137.99$) among all stable candidate models passing the $\text{ARI}_{\text{boot}} \ge 0.85$ floor ($\text{ARI}_{\text{boot}} = 0.9560$, macro nesting purity $= 95.31\%$).
-\end{itemize}
+\subsection{Two-Level Scenario Clustering and Archetypes}
+At the coarse macro level ($k_{\mathrm{macro}} = 2$, Table~\ref{tab:macro}), clustering in PCA-9 cleanly splits the 490 real scenarios into \textbf{M0: Coupling \& Enrollment-Led} ($103$ curricula, 21.0\%, elevated course-coupling z-score $+0.4641$, mean conflict $0.2841$) and \textbf{M1: Lab \& Infrastructure-Led} ($387$ curricula, 79.0\%, mean conflict $0.1110$). Across finer sweeps $k = 2,\dots,9$ (Table~\ref{tab:ksweep}, Figure~\ref{fig:model_sel}), $k = 6$ emerges decisively under both geometric compactness and penalized likelihood: it attains the global peak Silhouette score across all tested $k$ ($0.3664$), near-lowest Davies--Bouldin overlap ($1.0896$), strong Calinski--Harabasz separation ($154.40$), high bootstrap stability ($\mathrm{ARI}_{\mathrm{boot}} = 0.9560 \ge 0.85$), and the minimum Gaussian Mixture BIC ($10137.99$) among every stable model passing the $0.85$ stability floor, nesting inside the macro partition with $95.31\%$ purity.
 
 \begin{table}[htbp]
 \centering
-\caption{Clustering Model Selection Sweep in PCA-9 Space ($k = 2,\dots,9$)}
-\label{tab:ksweep}
+\caption{Macro-Regime Partition Summary ($k_{\mathrm{macro}} = 2$)}
+\label{tab:macro}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{2.3cm}cccc@{}}
+\toprule
+\textbf{ID} & \textbf{Macro-Regime} & \textbf{$N$ (\%)} & \textbf{Archs} & \textbf{Coupl.\ $z$} & \textbf{Conflict} \\
+\midrule
+M0 & Coupling \& Enroll.-Led & 103 (21.0) & C3 & $+0.4641$ & 0.2841 \\
+M1 & Lab \& Infrastruct.-Led & 387 (79.0) & C0,C1,C2,C4,C5 & $-0.1235$ & 0.1110 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Cluster Count Sweep ($k = 2\text{--}9$) in PCA-9 Space}
+\label{tab:ksweep}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
-\textbf{$k$} & \textbf{Silhouette} & \textbf{CH Index} & \textbf{DB Index} & \textbf{GMM BIC} & \textbf{Boot ARI} & \textbf{Suite ARI} \\
+\textbf{$k$} & \textbf{Silh.} & \textbf{CH Index} & \textbf{DB Index} & \textbf{GMM BIC} & \textbf{Boot ARI} & \textbf{Suite ARI} \\
 \midrule
-2 & 0.2843 & 142.31 & 1.3202 & 13483.38 & 0.4778 & 0.1302 \\
-3 & 0.3150 & 145.48 & 1.3724 & 11726.62 & 0.9774 & 0.2738 \\
-4 & 0.3301 & 148.62 & 1.2422 & 10450.19 & 0.7981 & 0.3714 \\
-5 & 0.3552 & 152.52 & 1.1583 & 10635.97 & 0.9801 & 0.3863 \\
-\textbf{6} & \textbf{0.3664} & \textbf{154.40} & \textbf{1.0896} & \textbf{10137.99} & \textbf{0.9560} & 0.3926 \\
-7 & 0.3132 & 143.65 & 1.2015 & 10243.26 & 0.8831 & 0.4050 \\
-8 & 0.3035 & 134.91 & 1.2130 & 10100.04 & 0.8187 & 0.4397 \\
-9 & 0.2886 & 127.08 & 1.2400 & 10317.93 & 0.7514 & 0.4535 \\
+2 & 0.2843 & 142.31 & 1.3202 & 13483.38 & 0.4778 & 0.1297 \\
+3 & 0.3150 & 164.04 & 1.0879 & 11726.62 & 0.9774 & 0.3094 \\
+4 & 0.3301 & 155.22 & 1.3047 & 10450.19 & 0.7981 & 0.3432 \\
+5 & 0.3552 & 159.17 & 1.2659 & 10635.97 & 0.9801 & 0.3936 \\
+\textbf{6} & \textbf{0.3664} & 154.40 & 1.0896 & \textbf{10137.99} & \textbf{0.9560} & 0.3926 \\
+7 & 0.3132 & 148.98 & 1.1718 & 10243.26 & 0.8831 & 0.3977 \\
+8 & 0.3035 & 139.91 & 1.1974 & 10100.04 & 0.8187 & 0.4397 \\
+9 & 0.2886 & 133.58 & 1.2314 & 10317.93 & 0.7514 & 0.3827 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{04_clustering_model_selection.png}
-    \caption{Multi-metric clustering selection sweep across $k = 2,\dots,9$ in PCA-9 space showing Silhouette peak ($0.3664$), lowest stable GMM BIC ($10137.99$), and bootstrap stability ($\text{ARI} = 0.9560$) converging at $k = 6$.}
-    \label{fig:clusters_sel}
+\centerline{\includegraphics[width=\columnwidth]{04_clustering_model_selection.png}}
+\caption{Internal cluster selection metrics (Silhouette, GMM BIC, and bootstrap stability) alongside post-hoc external validation against benchmark suites and semester instances.}
+\label{fig:model_sel}
 \end{figure}
 
-\subsection{Discovered Archetypes and Solver Strategy Mapping}
-Figures~\ref{fig:pca_clusters} and~\ref{fig:heatmap} visualize the six discovered archetypes in PCA space alongside their standardized domain footprints, while Table~\ref{tab:archetypes} summarizes each archetype's prevalence, mean conflict rates, dominant institutional origin, and recommended solver configuration:
-\begin{itemize}
-    \item \textbf{C0 --- High-Enrollment Lecture Hall Crunch (8.6\%, $n=42$, M1):} Driven by EasyAcademy and DDS-2008 Bari scenarios with elevated faculty overload ($0.4879$) and moderate room contention ($0.1579$); pairs well with auditorium pooling and staggered faculty windows.
-    \item \textbf{C1 --- Low-Contention Balanced Regime I (12.7\%, $n=62$, M1):} Mild conflict ($0.0884$) across DDS-2008 Bari and EasyAcademy curricula; cleanly solved with fast standard integer-programming or greedy-assisted local search.
-    \item \textbf{C2 --- Core Lecture-Dominant Balanced Regime (45.5\%, $n=223$, M1):} Largest campus-wide cluster spanning ITC-2007 Udine, UniUD, and DDS-2008 Bari with low-to-moderate conflict ($0.1164$) and low room clash ($0.0608$).
-    \item \textbf{C3 --- Faculty-Constrained Cross-Dept Regime (16.3\%, $n=80$, M0):} Exhibits the **highest scheduling conflict index ($0.2903$)**, highest room clash rate ($0.4035$), and highest faculty overload ($0.5319$). Notably, C3 recovers **80/80 FAU Erlangen curricula**, capturing Erlangen's intense cross-curriculum elective coupling and room pressure without seeing benchmark metadata; warrants clique-aware decomposition and hard-constraint ASP/MaxSAT solvers~\cite{bib7,bib10}.
-    \item \textbf{C4 --- Specialized High-Clash Niche Regime (1.0\%, $n=5$, M1):} Small outlier pocket of high room-clash curricula ($0.2267$) spanning Bari and EasyAcademy requiring dedicated room-feasibility pre-filtering.
-    \item \textbf{C5 --- High-Load Space & Contact-Hour Crunch (15.9\%, $n=78$, M1):} Near-zero specialized room clash ($0.0031$) coupled with high contact-hour density and concentrated staffing, isolating **76/80 UUMCAS Malaysia scenarios** alongside Bari instances; suited to pattern-based Dantzig--Wolfe or compact MILP dispatch~\cite{bib6}.
-\end{itemize}
+Table~\ref{tab:archetypes} and Figures~\ref{fig:clusters_pca} and~\ref{fig:heatmap} characterize the six operational archetypes (\texttt{C0}--\texttt{C5}) alongside their empirical conflict intensities, institutional makeup, and concrete solver recommendations. Notably, \texttt{C3} (16.3\%, $n=80$, M0) registers the highest overall conflict ($0.2903$), highest room clash ($0.4035$), and highest faculty overload ($0.5319$), cleanly capturing all 80 FAU Erlangen curricula through intense cross-departmental elective pressure and large-hall bottlenecks (\texttt{large\_hall\_bottleneck\_ratio} $0.9127$). Conversely, \texttt{C5} (15.9\%, $n=78$, M1) isolates 76 of 80 UUMCAS Malaysia scenarios characterized by high contact-hour density and near-zero specialized room clashes ($0.0031$), while European benchmark suites sharing moderated lab and lecture profiles (ITC-2007 Udine, UniUD, DDS-2008 Bari, EasyAcademy) distribute naturally across balanced clusters \texttt{C1} and \texttt{C2}, and high-load Bari/EasyAcademy terms separate into \texttt{C0} ($0.2096$ conflict) and outlier niche \texttt{C4} ($n=5$).
 
 \begin{table*}[htbp]
 \centering
-\caption{Discovered Scenario Archetypes ($k = 6$), Empirical Conflict Metrics, Institutional Origins, and Solver Policies}
+\caption{Discovered Scheduling Scenario Archetypes ($k = 6$), Constraint Profiles, and Solver Strategies}
 \label{tab:archetypes}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}cp{3.3cm}ccccccp{3.9cm}@{}}
+\begin{tabular}{@{}cp{3.3cm}cccccp{1.9cm}p{3.9cm}@{}}
 \toprule
-\textbf{ID} & \textbf{Archetype Name} & \textbf{Macro} & \textbf{$n$ (\%)} & \textbf{Conflict} & \textbf{Room Clash} & \textbf{Fac Over.} & \textbf{Top Suites} & \textbf{Recommended Solver Policy} \\
+\textbf{ID} & \textbf{Archetype Name} & \textbf{Macro} & \textbf{$N$ (\%)} & \textbf{Confl.} & \textbf{Room Cl.} & \textbf{Fac Ov.} & \textbf{Dominant Suites} & \textbf{Recommended Solver Strategy} \\
 \midrule
-C0 & High-Enroll.\ Lecture Crunch & M1 & 42 (8.6) & 0.2096 & 0.1579 & 0.4879 & EasyAcad.\ / Bari & Anchor auditorium pools; relax faculty load \\
-C1 & Low-Contention Balanced I & M1 & 62 (12.7) & 0.0884 & 0.0590 & 0.2240 & Bari / EasyAcad. & Standard IP/SA with minimal slack \\
-C2 & Core Balanced Regime & M1 & 223 (45.5) & 0.1164 & 0.0608 & 0.3080 & ITC-07 / UniUD & Standard constraint solver + DSATUR warm-start \\
-C3 & Cross-Dept Faculty Pressure & M0 & 80 (16.3) & \textbf{0.2903} & \textbf{0.4035} & \textbf{0.5319} & FAU Erlangen & Clique ASP/MaxSAT + shared-faculty co-opt. \\
-C4 & High-Clash Outlier Niche & M1 & 5 (1.0) & 0.1425 & 0.2267 & 0.2419 & Bari / EasyAcad. & Pre-assign specialized rooms before slots \\
-C5 & High-Load Space Crunch & M1 & 78 (15.9) & 0.1031 & 0.0031 & 0.2834 & UUMCAS / Bari & Daily pattern decomposition / compact MILP \\
+C0 & High-Enroll.\ Lecture Crunch & M1 & 42 (8.6) & 0.2096 & 0.1579 & 0.4879 & EasyAcad., Bari & Anchor large-cohort auditoriums first; pack tutorials around them. \\
+C1 & Low-Contention Balanced I & M1 & 62 (12.7) & 0.0884 & 0.0590 & 0.2240 & Bari, EasyAcad. & Standard IP/local search solver with minimal slack buffering. \\
+C2 & Core Balanced Regime & M1 & 223 (45.5) & 0.1164 & 0.0608 & 0.3080 & ITC-07, UniUD & Standard constraint solver with DSATUR warm-start and soft tuning. \\
+C3 & Faculty-Constr.\ Cross-Dept & M0 & 80 (16.3) & \textbf{0.2903} & \textbf{0.4035} & \textbf{0.5319} & FAU Erlangen & Lock shared-faculty windows; clique ASP/MaxSAT with split-day blocks. \\
+C4 & High-Clash Outlier Niche & M1 & 5 (1.0) & 0.1425 & 0.2267 & 0.2419 & Bari, EasyAcad. & Pre-assign specialized constrained rooms prior to open slots. \\
+C5 & High-Load Lab \& Space & M1 & 78 (15.9) & 0.1031 & 0.0031 & 0.2834 & UUMCAS, Bari & Pattern decomposition; stagger intensive blocks into evening bands. \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{05_scenario_clusters_pca_space.png}
-    \caption{Six scenario archetypes projected onto the PC1--PC2 subspace ($N = 490$ real `.ectt` scenarios) showing clean spatial separation of FAU Erlangen (C3), UUMCAS (C5), and European benchmark clusters.}
-    \label{fig:pca_clusters}
+\centerline{\includegraphics[width=\columnwidth]{05_scenario_clusters_pca_space.png}}
+\caption{Scenario map in PC1--PC2 space ($N = 490$ real scenarios) colored by the six discovered archetypes (\texttt{C0}--\texttt{C5}) and empirical conflict intensity.}
+\label{fig:clusters_pca}
 \end{figure}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{06_cluster_profiles_heatmap.png}
-    \caption{Heatmap of domain-normalized constraint profiles and empirical conflict indices across the six scenario archetypes.}
-    \label{fig:heatmap}
+\centerline{\includegraphics[width=\columnwidth]{06_cluster_profiles_heatmap.png}}
+\caption{Standardized constraint-driver fingerprints (domain z-scores) and mean conflict outcomes across archetypes \texttt{C0}--\texttt{C5}.}
+\label{fig:heatmap}
 \end{figure}
 
-\subsection{Clustering Robustness and External Benchmark Validation}
-Table~\ref{tab:validation} and Figure~\ref{fig:external} validate both compression fidelity and structural meaningfulness. Crucially, K-Means clustering on the 9-D PCA representation reproduces full 30-D K-Means clustering at **$\text{ARI} = 0.9941$ ($\text{NMI} = 0.9920$)**—demonstrating virtually lossless cluster geometry after removing 70\% of raw dimensions. Cross-algorithm agreement remains strong against Ward hierarchical clustering ($\text{ARI} = 0.7865$, cophenetic $r = 0.6465$) and GMM ($\text{ARI} = 0.6741$), while bootstrap 80\% resampling confirms high stability ($\text{ARI} = 0.9560$).
+\subsection{Robustness and External Validation}
+Internal and external agreement tests reported in Table~\ref{tab:robustness} verify both compression fidelity and structural interpretability. Most importantly, K-Means partitioning within the 9-D PCA space matches K-Means run across all 30 unreduced dimensions at \textbf{$\mathrm{ARI} = 0.9941$ ($\mathrm{NMI} = 0.9920$)}, demonstrating that discarding 70\% of raw axes preserves cluster geometry almost losslessly. Cross-algorithm comparisons against Ward hierarchical clustering ($\mathrm{ARI} = 0.7865$, cophenetic $r = 0.6465$) and Gaussian Mixture Models ($\mathrm{ARI} = 0.6741$) confirm consistent underlying boundaries, while 25 bootstrap 80\% subsamples yield high stability ($\mathrm{ARI} = 0.9560$).
 
 \begin{table}[htbp]
 \centering
-\caption{Clustering Robustness and External Metadata Agreement}
-\label{tab:validation}
+\caption{Summary of Clustering Robustness and External Validation Checks}
+\label{tab:robustness}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-\textbf{Comparison Basis} & \textbf{ARI} & \textbf{NMI} \\
+\textbf{Validation Comparison} & \textbf{ARI} & \textbf{NMI} \\
 \midrule
 PCA-9 K-Means vs.\ Full 30-D K-Means & \textbf{0.9941} & \textbf{0.9920} \\
-Bootstrap Stability (25 $\times$ 80\% subsamples) & \textbf{0.9560} & --- \\
-PCA-9 K-Means vs.\ Ward Hierarchical & 0.7865 & --- \\
+Bootstrap 80\% Resampling Stability (25 runs) & \textbf{0.9560} & --- \\
+PCA-9 K-Means vs.\ Ward Hierarchical Linkage & 0.7865 & --- \\
 PCA-9 K-Means vs.\ Gaussian Mixture Model & 0.6741 & --- \\
 \midrule
 PCA-9 Archetypes vs.\ Institutional Suite (7 suites) & \textbf{0.3926} & \textbf{0.5691} \\
-PCA-9 Archetypes vs.\ Semester Filename (59 inst.) & 0.1710 & 0.4771 \\
+PCA-9 Archetypes vs.\ Semester Instance (59 files) & 0.1710 & 0.4771 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:crosstab} and Figure~\ref{fig:external} inspect exact cross-tabulation counts between unsupervised clusters \texttt{C0}--\texttt{C5} and withheld institutional benchmark suites. Even though no benchmark or filename label entered PCA or clustering, FAU Erlangen maps completely into \texttt{C3} (80/80) and UUMCAS Malaysia maps nearly cleanly into \texttt{C5} (76/80), while Italian institutions sharing balanced curriculum structures (ITC-2007 Udine, UniUD, and DDS-2008 Bari) cluster together in \texttt{C1} and \texttt{C2}. Consequently, cluster agreement with institutional suite ($\mathrm{ARI} = 0.3926$, $\mathrm{NMI} = 0.5691$) exceeds alignment with raw semester instance names ($\mathrm{ARI} = 0.1710$) by more than a factor of two.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Tabulation of Discovered Archetypes vs.\ Withheld Benchmark Suites}
+\label{tab:crosstab}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Arch.} & \textbf{Bari} & \textbf{EasyAc.} & \textbf{Erlangen} & \textbf{ITC-07} & \textbf{Test} & \textbf{UUMCAS} & \textbf{UniUD} \\
+\midrule
+C0 & 16 & 25 & 0 & 1 & 0 & 0 & 0 \\
+C1 & 16 & 24 & 0 & 1 & 6 & 4 & 11 \\
+C2 & 44 & 28 & 0 & \textbf{78} & 4 & 0 & \textbf{69} \\
+C3 & 0 & 0 & \textbf{80} & 0 & 0 & 0 & 0 \\
+C4 & 2 & 3 & 0 & 0 & 0 & 0 & 0 \\
+C5 & 2 & 0 & 0 & 0 & 0 & \textbf{76} & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{07_archetype_vs_true_regime.png}
-    \caption{Contingency distribution between unsupervised PCA-9 archetypes (C0--C5) and withheld university benchmark suites ($\text{ARI} = 0.3926$, $\text{NMI} = 0.5691$), showing pure recovery of FAU Erlangen in C3 (80/80) and UUMCAS in C5 (76/80).}
-    \label{fig:external}
+\centerline{\includegraphics[width=\columnwidth]{07_archetype_vs_true_regime.png}}
+\caption{Alignment of unsupervised scheduling archetypes \texttt{C0}--\texttt{C5} with withheld international \texttt{.ectt} benchmark suites ($\mathrm{ARI} = 0.3926$, $\mathrm{NMI} = 0.5691$).}
+\label{fig:external}
 \end{figure}
 
-Against withheld external labels, unsupervised archetypes agree more than twice as strongly with institutional benchmark family ($\text{ARI} = 0.3926$, $\text{NMI} = 0.5691$) than with individual semester filenames ($\text{ARI} = 0.1710$, $\text{NMI} = 0.4771$). Inspecting the crosstab confirms that structurally similar European campuses (ITC-2007 Udine, UniUD, and DDS-2008 Bari) naturally coalesce inside shared balanced regimes (C1/C2), whereas distinct institutional constraint regimes—FAU Erlangen (`80/80` in C3) and UUMCAS Malaysia (`76/80` in C5)—emerge organically from raw constraint geometry.
+\section{Interactive Decision-Support System and Software Verification}\label{sec:system}
+To translate this analytical workflow into a practical scheduling tool, we built and deployed \textit{Scenario Atlas}, a self-contained Python HTTP microservice (\texttt{serve.py}) and dependency-free HTML5 Canvas/SVG interface (\texttt{web/index.html}), live at \texttt{https://int-396-project.onrender.com/} and open-sourced at \texttt{https://github.com/AbhiudhayAndotra/INT--396-PROJECT}. Users can toggle live between the 490-scenario real \texttt{.ectt} corpus and the synthetic 250-scenario fallback, execute compilation, PCA, and clustering stages interactively, switch between K-Means, Ward, and GMM partitions across PC1--PC2, PC1--PC3, and PC2--PC3 projections, and manipulate an 8-slider Department Scenario Simulator (\texttt{POST /api/simulate}) that projects candidate parameter profiles directly into PCA-9 coordinates to return estimated conflict risk and recommended solver strategies in real time.
 
-\section{Interactive Dashboard Platform and Verification}
-\label{sec:platform}
+The complete Python codebase is validated by 11 automated unit and integration tests (\texttt{python -m unittest discover -s tests -v}), all passing cleanly across real and synthetic datasets as itemized in Table~\ref{tab:tests}.
 
-To make the analytical pipeline directly actionable for academic planners, we implemented **Scenario Atlas**, a lightweight Python HTTP microservice (`serve.py`) paired with a dependency-free HTML5 Canvas/SVG frontend (`web/index.html`) deployed live at \url{https://int-396-project.onrender.com/} and open-sourced at \url{https://github.com/AbhiudhayAndotra/INT--396-PROJECT}. Key capabilities include:
-\begin{itemize}
-    \item \textbf{Interactive Re-Execution and Dataset Switching:} Users can toggle between the default real `.ectt` university dataset (490 scenarios) and custom synthetic/uploaded CSV benchmarks, or step selectively through Compilation, PCA, and Clustering.
-    \item \textbf{Live Projection and Algorithm Switching:} Interactive scatter plots render PC1--PC2, PC1--PC3, and PC2--PC3 subspaces with real-time switching across K-Means, Ward, and GMM partition labels and scenario inspection cards.
-    \item \textbf{8-Slider Department Scenario Simulator:} Planners adjust normalized Course, Faculty, and Room parameters (lab ratio, elective overlap, faculty scarcity, room utilization, enrollment demand, core ratio, contact hours, and shared faculty) to project a live test point into PCA-9 space via `POST /api/simulate`, displaying predicted conflict index, nearest archetype, and solver policy in real time.
-\end{itemize}
+\begin{table}[htbp]
+\centering
+\caption{Automated Software Verification Suite (11 Passing Tests)}
+\label{tab:tests}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}clp{4.2cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Test Case} & \textbf{Verification Condition Enforced} \\
+\midrule
+1 & \texttt{test\_dataset\_schema\_and\_determinism} & Reproducibility, 30 numeric features, zero nulls \\
+2 & \texttt{test\_real\_ectt\_dataset\_pipeline} & Valid extraction of 490 curricula across 7 suites \\
+3 & \texttt{test\_pca\_scores\_are\_orthogonal} & $\max|\mathbf{V}^{\top}\mathbf{V} - \mathbf{I}| < 10^{-10}$, descending $\lambda_i$ \\
+4 & \texttt{test\_component\_selection\_uses\_pa...} & PA + 1-SE plateau bounds consistent on runs \\
+5 & \texttt{test\_cv\_is\_leakage\_free} & Shuffled targets yield out-of-fold $R_{\mathrm{CV}}^2 \le 0.05$ \\
+6 & \texttt{test\_conflict\_signal\_is\_preserved} & Linear/nonlinear retention satisfies safety bounds \\
+7 & \texttt{test\_dropped\_components\_carry...} & Truncated tail axes contribute minimal signal \\
+8 & \texttt{test\_two\_level\_clustering} & Macro $k=2$ and stable archetype selection valid \\
+9 & \texttt{test\_clusters\_recover\_scenario...} & Full 30-D K-Means vs.\ PCA ARI $\ge 0.90$ \\
+10 & \texttt{test\_ground\_truth\_is\_not\_used...} & Unsupervised labels invariant to metadata edits \\
+11 & \texttt{test\_end\_to\_end\_cli\_execution} & CLI execution produces CSVs, PNGs, and JSON \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-The full Python implementation is verified by 11 automated `unittest` checks (`python -m unittest discover -s tests -v`, all 11 passing after final edits): validating deterministic schema extraction over all 61 real `.ectt` files (`490` rows, `30` numeric features, zero missing values), exact PCA component orthogonality ($\max|\mathbf{V}^{\top}\mathbf{V} - \mathbf{I}| < 10^{-10}$), descending variance ordering, strict zero-leakage permutation tests ($R_{\text{CV}}^2 \le 0.05$ on shuffled conflict targets), retention bounds ($\ge 85\%$), full-space clustering fidelity ($\text{ARI} \ge 0.90$), and JSON API contract integrity.
+\section{Limitations and Future Work}\label{sec:limits}
+Three limitations highlight promising extensions for subsequent work. First, while all input descriptors and suite graphs derive from real university \texttt{.ectt} specifications, the four held-out conflict targets come from a deterministic greedy MRV/DSATUR lecture placement pass rather than full exact MILP or multi-hour simulated annealing violation logs. Benchmarking PCA-9 cluster assignments directly against solver runtime telemetry from \textit{teaspoon} \cite{b18} and \textit{UniCorT} \cite{b19} is an immediate next step. Second, smooth overlap between multi-faculty workloads produces moderate global Silhouette margins ($0.3664$); reporting calibrated GMM posterior probabilities alongside hard labels would alert planners whenever a curriculum straddles two archetypes. Third, nonlinear variants such as Kernel or Sparse PCA could be evaluated against SVD-PCA when institutional constraints contain sharper threshold interactions, albeit at higher interpretive cost.
 
-\section{Limitations and Conclusion}
-\label{sec:conclusion}
-
-Three limitations suggest clear directions for extension. First, held-out conflict outcomes currently summarize greedy MRV/DSATUR placement collisions across real `.ectt` constraints rather than full optimal MILP or simulated annealing wall-clock solve times; integrating real solver runtime logs from \textit{teaspoon}~\cite{bib7} or UniCorT~\cite{bib10} will allow direct portfolio-selection validation. Second, overlapping multi-institutional benchmarks yield moderate absolute cluster separations (Silhouette $0.3664$), motivating soft fuzzy membership or Gaussian Mixture posterior probabilities near cluster boundaries. Third, while linear SVD-PCA keeps loadings directly auditable, kernel or sparse PCA variants may extract even cleaner sparse domain factors where non-linear interactions dominate.
-
-In conclusion, applying dual-criterion PCA ($k_{\text{PA}} = 7$, $k^{*} = 9$) across 490 real university curriculum scheduling scenarios compresses 30 multi-domain constraint variables by **70.0%** ($30 \rightarrow 9$) while retaining **84.31%** variance, **89.20%** of full-space linear conflict predictability ($R^2 = 0.7548$), **90.33%** of non-linear conflict predictability ($R^2 = 0.7774$), and **0.9941 ARI** full-space clustering fidelity. Two-level clustering uncovers six stable, interpretable scheduling archetypes that accurately isolate institutional bottleneck signatures and translate complex timetabling tables into concrete solver configuration decisions.
+\section{Conclusion}\label{sec:conclusion}
+This study shows that unsupervised structural simplification of multi-disciplinary university timetable constraint data is both mathematically sound and operationally informative across real institutional benchmarks. Evaluated over 490 curriculum scenarios spanning 61 \texttt{.ectt} files and seven international university suites, leakage-free dual-criterion PCA combining Horn's parallel analysis ($k_{\mathrm{PA}} = 7$) with a 1-SE conflict plateau ($k^{*} = 9$) compresses 30 multi-domain constraint features into 9 orthogonal components (70.0\% reduction), capturing 84.31\% of variance while preserving 89.20\% of full-space linear conflict predictability, 90.33\% of nonlinear predictability, and 89.33\% of supervised PLS efficiency. Two-level clustering discovers two macro-regimes and six highly stable scheduling archetypes ($\mathrm{ARI} = 0.9941$ vs.\ full 30-D clustering) that isolate real institutional bottleneck signatures and translate complex constraint tables into clear solver configuration policies inside a live, tested web platform.
 
 \begin{thebibliography}{99}
-\bibitem{bib1} S.~Ceschia, L.~Di~Gaspero, and A.~Schaerf, ``Educational timetabling: Problems, benchmarks, and state-of-the-art results,'' \emph{Eur. J. Oper. Res.}, vol.~308, no.~1, pp.~1--18, 2023.
-\bibitem{bib2} T.~M\"{u}ller, H.~Rudov\'{a}, and Z.~M\"{u}llerov\'{a}, ``Real-world university course timetabling at the International Timetabling Competition 2019,'' \emph{J. Scheduling}, vol.~28, pp.~247--267, 2025.
-\bibitem{bib3} X.~Gu, M.~Krish, S.~Sohail, S.~Thakur, F.~Sabrina, and Z.~Fan, ``From integer programming to machine learning: A technical review on solving university timetabling problems,'' \emph{Computation}, vol.~13, no.~1, p.~10, Jan. 2025.
-\bibitem{bib4} G.~H.~G. Fonseca, H.~G. Santos, E.~G. Carrano, and T.~J.~R. Stidsen, ``Integer programming techniques for educational timetabling,'' \emph{Eur. J. Oper. Res.}, vol.~262, no.~1, pp.~28--39, 2017.
-\bibitem{bib5} S.~L. Goh, G.~Kendall, and N.~R. Sabar, ``Improved local search approaches to solve the post enrolment course timetabling problem,'' \emph{Eur. J. Oper. Res.}, vol.~261, no.~1, pp.~17--29, 2017.
-\bibitem{bib6} N.-C.~F. Bagger, M.~S{\o}rensen, and T.~R. Stidsen, ``Dantzig--Wolfe decomposition of the daily course pattern formulation for curriculum-based course timetabling,'' \emph{Eur. J. Oper. Res.}, vol.~272, no.~2, pp.~430--446, 2019.
-\bibitem{bib7} M.~Banbara et al., ``teaspoon: Solving the curriculum-based course timetabling problems with answer set programming,'' \emph{Ann. Oper. Res.}, vol.~275, no.~1, pp.~3--37, 2019.
-\bibitem{bib8} E.~K. Burke and Y.~Bykov, ``The late acceptance hill-climbing heuristic,'' \emph{Eur. J. Oper. Res.}, vol.~258, no.~1, pp.~70--78, 2017.
-\bibitem{bib9} C.~Akkan, A.~G\"{u}lc\"{u}, and Z.~Ku\c{s}, ``Bi-criteria simulated annealing for the curriculum-based course timetabling problem with robustness approximation,'' \emph{J. Scheduling}, vol.~25, no.~4, pp.~477--501, 2022.
-\bibitem{bib10} A.~Lemos, P.~T. Monteiro, and I.~Lynce, ``Introducing UniCorT: An iterative university course timetabling tool with MaxSAT,'' \emph{J. Scheduling}, vol.~25, no.~4, pp.~371--390, 2022.
-\bibitem{bib11} R.~Bellio, S.~Ceschia, L.~Di~Gaspero, A.~Schaerf, and T.~Urli, ``Feature-based tuning of simulated annealing applied to the curriculum-based course timetabling problem,'' \emph{Comput. Oper. Res.}, vol.~65, pp.~83--92, 2016.
-\bibitem{bib12} A.~De~Coster, N.~Musliu, A.~Schaerf, J.~Schoisswohl, and K.~Smith-Miles, ``Algorithm selection and instance space analysis for curriculum-based course timetabling,'' \emph{J. Scheduling}, vol.~25, no.~1, pp.~35--58, 2022.
-\bibitem{bib13} M.~A. Mu\~{n}oz, L.~Villanova, D.~Baatar, and K.~Smith-Miles, ``Instance spaces for machine learning classification,'' \emph{Mach. Learn.}, vol.~107, no.~1, pp.~109--147, 2018.
-\bibitem{bib14} I.~T. Jolliffe and J.~Cadima, ``Principal component analysis: A review and recent developments,'' \emph{Phil. Trans. R. Soc. A}, vol.~374, no.~2065, Art.~no.~20150202, Apr. 2016.
-\bibitem{bib15} K.~Smith-Miles, D.~Baatar, B.~Wreford, and R.~Lewis, ``Towards objective measures of algorithm performance across instance space,'' \emph{Comput. Oper. Res.}, vol.~45, pp.~12--24, May 2014.
-\bibitem{bib16} R.~Lewis, ``A survey of metaheuristic-based techniques for university timetabling problems,'' \emph{OR Spectrum}, vol.~30, no.~1, pp.~167--190, Jan. 2008.
-\bibitem{bib17} J.~L. Horn, ``A rationale and test for the number of factors in factor analysis,'' \emph{Psychometrika}, vol.~30, no.~2, pp.~179--185, Jun. 1965.
-\bibitem{bib18} T.~Hastie, R.~Tibshirani, and J.~Friedman, \emph{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}, 2nd~ed. New York, NY, USA: Springer, 2009.
-\bibitem{bib19} S.~Wold, M.~Sj\"{o}str\"{o}m, and L.~Eriksson, ``PLS-regression: A basic tool of chemometrics,'' \emph{Chemometrics Intell. Lab. Syst.}, vol.~58, no.~2, pp.~109--130, Oct. 2001.
-\bibitem{bib20} L.~Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol.~45, no.~1, pp.~5--32, Oct. 2001.
-\bibitem{bib21} G.~Schwarz, ``Estimating the dimension of a model,'' \emph{Ann. Statist.}, vol.~6, no.~2, pp.~461--464, Mar. 1978.
-\bibitem{bib22} L.~Hubert and P.~Arabie, ``Comparing partitions,'' \emph{J. Classification}, vol.~2, no.~1, pp.~193--218, Dec. 1985.
-\bibitem{bib23} N.~X. Vinh, J.~Epps, and J.~Bailey, ``Information theoretic measures for clusterings comparison: Variants, properties, normalization and correction for chance,'' \emph{J. Mach. Learn. Res.}, vol.~11, pp.~2837--2854, Oct. 2010.
-\bibitem{bib24} P.~J. Rousseeuw, ``Silhouettes: A graphical aid to the interpretation and validation of cluster analysis,'' \emph{J. Comput. Appl. Math.}, vol.~20, pp.~53--65, Nov. 1987.
-\bibitem{bib25} J.~H. Ward~Jr., ``Hierarchical grouping to optimize an objective function,'' \emph{J. Amer. Statist. Assoc.}, vol.~58, no.~301, pp.~236--244, Mar. 1963.
+\bibitem{b1} S.~Ceschia, L.~Di~Gaspero, and A.~Schaerf, ``Educational timetabling: Problems, benchmarks, and state-of-the-art results,'' \textit{Eur. J. Oper. Res.}, vol.~308, no.~1, pp.~1--18, 2023.
+\bibitem{b2} R.~Lewis, ``A survey of metaheuristic-based techniques for university timetabling problems,'' \textit{OR Spectrum}, vol.~30, no.~1, pp.~167--190, Jan. 2008.
+\bibitem{b3} J.~L. Horn, ``A rationale and test for the number of factors in factor analysis,'' \textit{Psychometrika}, vol.~30, no.~2, pp.~179--185, Jun. 1965.
+\bibitem{b4} T.~Hastie, R.~Tibshirani, and J.~Friedman, \textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}, 2nd~ed. New York, NY, USA: Springer, 2009.
+\bibitem{b5} S.~Wold, M.~Sj\"ostr\"om, and L.~Eriksson, ``PLS-regression: a basic tool of chemometrics,'' \textit{Chemometrics Intell. Lab. Syst.}, vol.~58, no.~2, pp.~109--130, Oct. 2001.
+\bibitem{b6} L.~Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol.~45, no.~1, pp.~5--32, Oct. 2001.
+\bibitem{b7} G.~Schwarz, ``Estimating the dimension of a model,'' \textit{Ann. Statist.}, vol.~6, no.~2, pp.~461--464, Mar. 1978.
+\bibitem{b8} J.~H. Ward~Jr., ``Hierarchical grouping to optimize an objective function,'' \textit{J. Amer. Statist. Assoc.}, vol.~58, no.~301, pp.~236--244, Mar. 1963.
+\bibitem{b9} K.~Smith-Miles, D.~Baatar, B.~Wreford, and R.~Lewis, ``Towards objective measures of algorithm performance across instance space,'' \textit{Comput. Oper. Res.}, vol.~45, pp.~12--24, May 2014.
+\bibitem{b10} I.~T. Jolliffe and J.~Cadima, ``Principal component analysis: A review and recent developments,'' \textit{Phil. Trans. R. Soc. A}, vol.~374, no.~2065, Art.~no.~20150202, Apr. 2016.
+\bibitem{b11} P.~J. Rousseeuw, ``Silhouettes: A graphical aid to the interpretation and validation of cluster analysis,'' \textit{J. Comput. Appl. Math.}, vol.~20, pp.~53--65, Nov. 1987.
+\bibitem{b12} L.~Hubert and P.~Arabie, ``Comparing partitions,'' \textit{J. Classification}, vol.~2, no.~1, pp.~193--218, Dec. 1985.
+\bibitem{b13} T.~Cali\'nski and J.~Harabasz, ``A dendrite method for cluster analysis,'' \textit{Commun. Statist.}, vol.~3, no.~1, pp.~1--27, Jan. 1974.
+\bibitem{b14} D.~L. Davies and D.~W. Bouldin, ``A cluster separation measure,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~PAMI-1, no.~2, pp.~224--227, Apr. 1979.
+\bibitem{b15} N.~X. Vinh, J.~Epps, and J.~Bailey, ``Information theoretic measures for clusterings comparison: Variants, properties, normalization and correction for chance,'' \textit{J. Mach. Learn. Res.}, vol.~11, pp.~2837--2854, Oct. 2010.
+\bibitem{b16} G.~H.~G. Fonseca, H.~G. Santos, E.~G. Carrano, and T.~J.~R. Stidsen, ``Integer programming techniques for educational timetabling,'' \textit{Eur. J. Oper. Res.}, vol.~262, no.~1, pp.~28--39, 2017.
+\bibitem{b17} N.-C.~F. Bagger, M.~S{\o}rensen, and T.~R. Stidsen, ``Dantzig--Wolfe decomposition of the daily course pattern formulation for curriculum-based course timetabling,'' \textit{Eur. J. Oper. Res.}, vol.~272, no.~2, pp.~430--446, 2019.
+\bibitem{b18} M.~Banbara et al., ``teaspoon: Solving the curriculum-based course timetabling problems with answer set programming,'' \textit{Ann. Oper. Res.}, vol.~275, no.~1, pp.~3--37, 2019.
+\bibitem{b19} A.~Lemos, P.~T. Monteiro, and I.~Lynce, ``Introducing UniCorT: An iterative university course timetabling tool with MaxSAT,'' \textit{J. Scheduling}, vol.~25, no.~4, pp.~371--390, 2022.
+\bibitem{b20} E.~K. Burke and Y.~Bykov, ``The late acceptance hill-climbing heuristic,'' \textit{Eur. J. Oper. Res.}, vol.~258, no.~1, pp.~70--78, 2017.
+\bibitem{b21} C.~Akkan, A.~G\"ulc\"u, and Z.~Ku\c{s}, ``Bi-criteria simulated annealing for the curriculum-based course timetabling problem with robustness approximation,'' \textit{J. Scheduling}, vol.~25, no.~4, pp.~477--501, 2022.
+\bibitem{b22} A.~De~Coster, N.~Musliu, A.~Schaerf, J.~Schoisswohl, and K.~Smith-Miles, ``Algorithm selection and instance space analysis for curriculum-based course timetabling,'' \textit{J. Scheduling}, vol.~25, no.~1, pp.~35--58, 2022.
+\bibitem{b23} M.~A. Mu\~noz, L.~Villanova, D.~Baatar, and K.~Smith-Miles, ``Instance spaces for machine learning classification,'' \textit{Mach. Learn.}, vol.~107, no.~1, pp.~109--147, 2018.
+\bibitem{b24} X.~Gu, M.~Krish, S.~Sohail, S.~Thakur, F.~Sabrina, and Z.~Fan, ``From integer programming to machine learning: A technical review on solving university timetabling problems,'' \textit{Computation}, vol.~13, no.~1, p.~10, Jan. 2025.
+\bibitem{b25} T.~M\"uller, H.~Rudov\'a, and Z.~M\"ullerov\'a, ``Real-world university course timetabling at the International Timetabling Competition 2019,'' \textit{J. Scheduling}, vol.~28, pp.~247--267, 2025.
+\bibitem{b26} R.~Bellio, S.~Ceschia, L.~Di~Gaspero, A.~Schaerf, and T.~Urli, ``Feature-based tuning of simulated annealing applied to the curriculum-based course timetabling problem,'' \textit{Comput. Oper. Res.}, vol.~65, pp.~83--92, 2016.
 \end{thebibliography}
 
-\balance
 \end{document}
